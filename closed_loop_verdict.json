@@ -1,0 +1,202 @@
+{
+  "gate_result": {
+    "schema_version": "1.1",
+    "mode": "quality_claim",
+    "decision": "HOLD",
+    "research_verdict": "inconclusive",
+    "status": "experimental_proposal",
+    "reasons": [
+      "paired accuracy uplift not statistically significant: delta=+0.0000, CI=[-0.2000, +0.2000], McNemar p=1"
+    ],
+    "checks": {
+      "numerical_correctness": "not_applicable",
+      "quality_no_regression": "inconclusive",
+      "performance_gain": "not_applicable",
+      "latency_guard": "not_applicable",
+      "sample_size_guard": "pass",
+      "safety_guard": "not_applicable",
+      "factorial_interaction": "not_applicable"
+    },
+    "statistics": {
+      "alpha": 0.05,
+      "n_resamples": 10000,
+      "seed": 42,
+      "min_items": 20,
+      "numerical": {},
+      "accuracy": {
+        "n": 20,
+        "baseline_mean": 0.15,
+        "candidate_mean": 0.15,
+        "mean_delta": 0.0,
+        "ci_low": -0.2,
+        "ci_high": 0.2,
+        "mcnemar_p": 1.0,
+        "discordant": {
+          "b": 2,
+          "c": 2
+        }
+      },
+      "multi_objective": {
+        "accuracy": 0.15,
+        "tokens_per_second": 38.32
+      }
+    },
+    "metadata": {
+      "source_file": "/Users/a/work/hanzo/hanzoai/zen7/eval_results.json",
+      "baseline_arm": "stock_t1",
+      "candidate_arm": "zen7_t3",
+      "measurement_scope": "zen7_validation_json",
+      "experiment_id": "zen7:zen7_t3_vs_stock_t1",
+      "model": "Qwen4-35B-A3B",
+      "benchmark": "zen7_paired_validation"
+    }
+  },
+  "factorial": null,
+  "pareto_frontier": null,
+  "spec": {
+    "project": "zen7",
+    "kind": "architecture",
+    "subject": "Qwen4-35B-A3B",
+    "task": "zen7:zen7_t3_vs_stock_t1",
+    "hypothesis": "Zen 7 candidate improves quality or resource efficiency without safety or factorial degradation.",
+    "predict": "Paired bootstrap CI and McNemar/numerical/safety/factorial gates pass for PROMOTE.",
+    "metric": "accuracy",
+    "mode": "quality_claim",
+    "maturity": "experimental_proposal",
+    "hardware": {
+      "chip_gen": "apple-m4-max",
+      "gpu_cores": 40,
+      "memory_gb": 128,
+      "quantization": "w1.58a4_selective",
+      "workload": "zen7_factorial_eval"
+    }
+  },
+  "verdict": {
+    "decision": "HOLD",
+    "research_verdict": "inconclusive",
+    "maturity": "experimental_proposal",
+    "headline_value": 0.0,
+    "numerical_correctness": true,
+    "quality_no_regression": false,
+    "mcnemar_p": 1.0,
+    "ci_low": -0.2,
+    "ci_high": 0.2,
+    "reasons": [
+      "paired accuracy uplift not statistically significant: delta=+0.0000, CI=[-0.2000, +0.2000], McNemar p=1"
+    ],
+    "statistics": {
+      "alpha": 0.05,
+      "n_resamples": 10000,
+      "seed": 42,
+      "min_items": 20,
+      "numerical": {},
+      "accuracy": {
+        "n": 20,
+        "baseline_mean": 0.15,
+        "candidate_mean": 0.15,
+        "mean_delta": 0.0,
+        "ci_low": -0.2,
+        "ci_high": 0.2,
+        "mcnemar_p": 1.0,
+        "discordant": {
+          "b": 2,
+          "c": 2
+        }
+      },
+      "multi_objective": {
+        "accuracy": 0.15,
+        "tokens_per_second": 38.32
+      }
+    },
+    "multi_objective": {
+      "accuracy": 0.15,
+      "tokens_per_second": 38.32
+    }
+  },
+  "ledger": {
+    "record": {
+      "run_id": "architecture:Qwen4-35B-A3B:zen7:zen7_t3_vs_stock_t1",
+      "spec": {
+        "project": "zen7",
+        "kind": "architecture",
+        "subject": "Qwen4-35B-A3B",
+        "task": "zen7:zen7_t3_vs_stock_t1",
+        "hypothesis": "Zen 7 candidate improves quality or resource efficiency without safety or factorial degradation.",
+        "predict": "Paired bootstrap CI and McNemar/numerical/safety/factorial gates pass for PROMOTE.",
+        "metric": "accuracy",
+        "mode": "quality_claim",
+        "maturity": "experimental_proposal",
+        "hardware": {
+          "chip_gen": "apple-m4-max",
+          "gpu_cores": 40,
+          "memory_gb": 128,
+          "quantization": "w1.58a4_selective",
+          "workload": "zen7_factorial_eval"
+        }
+      },
+      "verdict": {
+        "decision": "HOLD",
+        "research_verdict": "inconclusive",
+        "maturity": "experimental_proposal",
+        "headline_value": 0,
+        "numerical_correctness": true,
+        "quality_no_regression": false,
+        "mcnemar_p": 1,
+        "ci_low": -0.2,
+        "ci_high": 0.2,
+        "reasons": [
+          "paired accuracy uplift not statistically significant: delta=+0.0000, CI=[-0.2000, +0.2000], McNemar p=1"
+        ],
+        "statistics": {
+          "accuracy": {
+            "baseline_mean": 0.15,
+            "candidate_mean": 0.15,
+            "ci_high": 0.2,
+            "ci_low": -0.2,
+            "discordant": {
+              "b": 2,
+              "c": 2
+            },
+            "mcnemar_p": 1,
+            "mean_delta": 0,
+            "n": 20
+          },
+          "alpha": 0.05,
+          "min_items": 20,
+          "multi_objective": {
+            "accuracy": 0.15,
+            "tokens_per_second": 38.32
+          },
+          "n_resamples": 10000,
+          "numerical": {},
+          "seed": 42
+        },
+        "multi_objective": {
+          "accuracy": 0.15,
+          "tokens_per_second": 38.32
+        }
+      },
+      "effective_verdict": "inconclusive",
+      "promoted": false,
+      "maturity": "experimental_proposal",
+      "git_sha": "d022b292856789e4b7a7072ce7cd7ebe8f6f372e",
+      "git_branch": "main",
+      "timestamp": "2026-12-07T06:20:10.113875Z",
+      "signature": {
+        "payload_sha256": "207dce1473c7fe3fbb17d685e9851698433e494d8aafa5540a37874297c52518",
+        "algorithm": "ed25519",
+        "key_id": "9bdc3b34778686c306430ed5b4c31f3b6c8b25133eeadbef94169287a9009451",
+        "public_key": "109cc7fd8dbbe547a33f7e95da8b540651ef4bd0e678a7e134add2c61c15ebc8",
+        "signature": "5e44349b5e544561953aaf5c5a0397e4ee600931ce6229e1036b380ad56272af05dc466349fe8d054bcc10c6e38f61defff217fb538afb39e39989dabaec7b04"
+      }
+    },
+    "verify_output": "verified 1 records: all signatures valid",
+    "ledger_path": "/Users/a/.hanzo/research/runs.jsonl",
+    "pr_bundle_dir": "",
+    "promoted": false
+  },
+  "hanzod": {
+    "promoted": false,
+    "skipped_reason": "gate decision is HOLD (only PROMOTE may promote to hanzod)"
+  }
+}

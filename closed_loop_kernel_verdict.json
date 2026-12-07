@@ -1,0 +1,276 @@
+{
+  "gate_result": {
+    "schema_version": "1.1",
+    "mode": "kernel_speed",
+    "decision": "PROMOTE",
+    "research_verdict": "proven",
+    "status": "verified",
+    "reasons": [
+      "numerical_correctness passed",
+      "NLL no-regression passed: nll_delta=+0.000000 <= +0.002000",
+      "TTFT latency guard passed: -4.20% <= +10.0%",
+      "throughput gain proven: delta=+9.572 tok/s (+13.46%), CI=[+9.492, +9.650]"
+    ],
+    "checks": {
+      "numerical_correctness": "pass",
+      "quality_no_regression": "pass",
+      "performance_gain": "pass",
+      "latency_guard": "pass",
+      "sample_size_guard": "pass",
+      "safety_guard": "not_applicable",
+      "factorial_interaction": "not_applicable"
+    },
+    "statistics": {
+      "alpha": 0.05,
+      "n_resamples": 10000,
+      "seed": 42,
+      "min_items": 20,
+      "numerical": {
+        "non_finite_count": 0,
+        "max_abs_err": 7.58e-07,
+        "max_abs_err_threshold": 0.001,
+        "cosine_similarity": 1.0,
+        "cosine_similarity_threshold": 0.9999
+      },
+      "nll": {
+        "n": 20,
+        "baseline_mean": 0.6761100000000001,
+        "candidate_mean": 0.6761100000000001,
+        "mean_delta": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "throughput_tok_s": {
+        "n": 20,
+        "baseline_mean": 71.113,
+        "candidate_mean": 80.6855,
+        "mean_delta": 9.5725,
+        "delta_pct": 13.460970567969296,
+        "ci_low": 9.491999999999999,
+        "ci_high": 9.649999999999999
+      },
+      "ttft": {
+        "delta_pct": -4.2
+      },
+      "multi_objective": {
+        "tokens_per_second": 80.6855
+      }
+    },
+    "metadata": {
+      "experiment_id": "zen7_metal_dsl_autotune",
+      "model": "Qwen4-35B-A3B",
+      "benchmark": "zen7_metal_dsl_autotune"
+    }
+  },
+  "factorial": null,
+  "pareto_frontier": null,
+  "spec": {
+    "project": "zen7",
+    "kind": "kernel",
+    "subject": "Qwen4-35B-A3B",
+    "task": "zen7_metal_dsl_autotune",
+    "hypothesis": "Zen 7 candidate improves quality or resource efficiency without safety or factorial degradation.",
+    "predict": "Paired bootstrap CI and McNemar/numerical/safety/factorial gates pass for PROMOTE.",
+    "metric": "tokens_per_second",
+    "mode": "kernel_speed",
+    "maturity": "experimental_proposal",
+    "hardware": {
+      "chip_gen": "apple-m4-max",
+      "gpu_cores": 40,
+      "memory_gb": 128,
+      "quantization": "w1.58a4_selective",
+      "workload": "zen7_factorial_eval"
+    }
+  },
+  "verdict": {
+    "decision": "PROMOTE",
+    "research_verdict": "proven",
+    "maturity": "verified_candidate",
+    "headline_value": 9.5725,
+    "numerical_correctness": true,
+    "quality_no_regression": true,
+    "mcnemar_p": 1.0,
+    "ci_low": 9.491999999999999,
+    "ci_high": 9.649999999999999,
+    "reasons": [
+      "numerical_correctness passed",
+      "NLL no-regression passed: nll_delta=+0.000000 <= +0.002000",
+      "TTFT latency guard passed: -4.20% <= +10.0%",
+      "throughput gain proven: delta=+9.572 tok/s (+13.46%), CI=[+9.492, +9.650]"
+    ],
+    "statistics": {
+      "alpha": 0.05,
+      "n_resamples": 10000,
+      "seed": 42,
+      "min_items": 20,
+      "numerical": {
+        "non_finite_count": 0,
+        "max_abs_err": 7.58e-07,
+        "max_abs_err_threshold": 0.001,
+        "cosine_similarity": 1.0,
+        "cosine_similarity_threshold": 0.9999
+      },
+      "nll": {
+        "n": 20,
+        "baseline_mean": 0.6761100000000001,
+        "candidate_mean": 0.6761100000000001,
+        "mean_delta": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0
+      },
+      "throughput_tok_s": {
+        "n": 20,
+        "baseline_mean": 71.113,
+        "candidate_mean": 80.6855,
+        "mean_delta": 9.5725,
+        "delta_pct": 13.460970567969296,
+        "ci_low": 9.491999999999999,
+        "ci_high": 9.649999999999999
+      },
+      "ttft": {
+        "delta_pct": -4.2
+      },
+      "multi_objective": {
+        "tokens_per_second": 80.6855
+      }
+    },
+    "multi_objective": {
+      "tokens_per_second": 80.6855
+    }
+  },
+  "ledger": {
+    "record": {
+      "run_id": "kernel:Qwen4-35B-A3B:zen7_metal_dsl_autotune",
+      "spec": {
+        "project": "zen7",
+        "kind": "kernel",
+        "subject": "Qwen4-35B-A3B",
+        "task": "zen7_metal_dsl_autotune",
+        "hypothesis": "Zen 7 candidate improves quality or resource efficiency without safety or factorial degradation.",
+        "predict": "Paired bootstrap CI and McNemar/numerical/safety/factorial gates pass for PROMOTE.",
+        "metric": "tokens_per_second",
+        "mode": "kernel_speed",
+        "maturity": "verified_candidate",
+        "hardware": {
+          "chip_gen": "apple-m4-max",
+          "gpu_cores": 40,
+          "memory_gb": 128,
+          "quantization": "w1.58a4_selective",
+          "workload": "zen7_factorial_eval"
+        }
+      },
+      "verdict": {
+        "decision": "PROMOTE",
+        "research_verdict": "proven",
+        "maturity": "verified_candidate",
+        "headline_value": 9.5725,
+        "numerical_correctness": true,
+        "quality_no_regression": true,
+        "mcnemar_p": 1,
+        "ci_low": 9.491999999999999,
+        "ci_high": 9.649999999999999,
+        "reasons": [
+          "numerical_correctness passed",
+          "NLL no-regression passed: nll_delta=+0.000000 <= +0.002000",
+          "TTFT latency guard passed: -4.20% <= +10.0%",
+          "throughput gain proven: delta=+9.572 tok/s (+13.46%), CI=[+9.492, +9.650]"
+        ],
+        "statistics": {
+          "alpha": 0.05,
+          "min_items": 20,
+          "multi_objective": {
+            "tokens_per_second": 80.6855
+          },
+          "n_resamples": 10000,
+          "nll": {
+            "baseline_mean": 0.6761100000000001,
+            "candidate_mean": 0.6761100000000001,
+            "ci_high": 0,
+            "ci_low": 0,
+            "mean_delta": 0,
+            "n": 20
+          },
+          "numerical": {
+            "cosine_similarity": 1,
+            "cosine_similarity_threshold": 0.9999,
+            "max_abs_err": 7.58e-07,
+            "max_abs_err_threshold": 0.001,
+            "non_finite_count": 0
+          },
+          "seed": 42,
+          "throughput_tok_s": {
+            "baseline_mean": 71.113,
+            "candidate_mean": 80.6855,
+            "ci_high": 9.649999999999999,
+            "ci_low": 9.491999999999999,
+            "delta_pct": 13.460970567969296,
+            "mean_delta": 9.5725,
+            "n": 20
+          },
+          "ttft": {
+            "delta_pct": -4.2
+          }
+        },
+        "multi_objective": {
+          "tokens_per_second": 80.6855
+        }
+      },
+      "effective_verdict": "proven",
+      "promoted": true,
+      "maturity": "verified_candidate",
+      "git_sha": "d022b292856789e4b7a7072ce7cd7ebe8f6f372e",
+      "git_branch": "main",
+      "timestamp": "2026-12-07T06:21:50.32942Z",
+      "pr_bundle_dir": "/Users/a/.hanzo/research/pr_bundles/qwen4-35b-a3b-zen7_metal_dsl_autotune-apple-m4-max-40c-128gb-w1-58a4_selective-zen7_factorial_eval-20261207T062150Z",
+      "profile_path": "/Users/a/.hanzo/research/pr_bundles/qwen4-35b-a3b-zen7_metal_dsl_autotune-apple-m4-max-40c-128gb-w1-58a4_selective-zen7_factorial_eval-20261207T062150Z/profile/last_candidate_profile.json",
+      "signature": {
+        "payload_sha256": "fb7c0cebc2355712327e6393ef2ce755bbfea9290eea0c50b5b9a4637d734919",
+        "algorithm": "ed25519",
+        "key_id": "9bdc3b34778686c306430ed5b4c31f3b6c8b25133eeadbef94169287a9009451",
+        "public_key": "109cc7fd8dbbe547a33f7e95da8b540651ef4bd0e678a7e134add2c61c15ebc8",
+        "signature": "12e6fc191f7ed478174a550e51300b716e25bb3a015c741e2a5cfd1c2a8bc1c72cfdcf0beadd98a9124193ebfcabc09083a8b0dac599b5467861e08e0a9e7e0d"
+      }
+    },
+    "verify_output": "verified 2 records: all signatures valid",
+    "ledger_path": "/Users/a/.hanzo/research/runs.jsonl",
+    "pr_bundle_dir": "/Users/a/.hanzo/research/pr_bundles/qwen4-35b-a3b-zen7_metal_dsl_autotune-apple-m4-max-40c-128gb-w1-58a4_selective-zen7_factorial_eval-20261207T062150Z",
+    "promoted": true
+  },
+  "hanzod": {
+    "promote_status": 200,
+    "promote_response": {
+      "profile": {
+        "device_key": "apple-m4-max-40c-128gb-w1-58a4_selective-zen7-factorial-eval",
+        "evidence": {
+          "ci_high": 9.65,
+          "ci_low": 9.492,
+          "decision": "PROMOTE",
+          "energy_per_token": null,
+          "mcnemar_p": null,
+          "numerical_correctness": true,
+          "quality_no_regression": true,
+          "tok_per_sec": 80.6855
+        },
+        "hardware": {
+          "arch": "aarch64",
+          "chip": "Apple M4 Max",
+          "chip_gen": "apple-m4-max",
+          "cpu_cores": 16,
+          "gpu_cores": 40,
+          "memory_gb": 128,
+          "os": "macos",
+          "os_version": "unknown"
+        },
+        "kernel_params": {},
+        "previous_profile_id": "zen7-m4max-dflash2-v1",
+        "profile_id": "zen7_metal_dsl_autotune",
+        "promoted_at": 1796624510,
+        "quantization": "w1.58a4_selective",
+        "version": 2,
+        "workload": "zen7_factorial_eval"
+      },
+      "promoted": true
+    },
+    "promoted": true
+  }
+}
