@@ -1,0 +1,73 @@
+{
+  "base_model": "/Users/a/.hanzo/models/Qwen4-35B-A3B-3bit-text",
+  "adapter_dir": "/Users/a/.hanzo/models/Zen7-Qwen4-35B-A3B-Loop/identity_lora",
+  "fused_dir": "/Users/a/.hanzo/models/Zen7-Qwen4-35B-A3B-3bit",
+  "trainable_params": 9043968,
+  "num_layers": 16,
+  "rank": 32,
+  "scale": 2.0,
+  "epochs": 1,
+  "train_samples": 614,
+  "val_samples": 36,
+  "baseline_val": {
+    "val_loss": 0.6255,
+    "val_ppl": 1.869,
+    "val_tokens": 3753,
+    "by_category": {
+      "agentic_coding": 1.0155,
+      "anchor_coding": 0.562,
+      "anchor_math": 0.417,
+      "anchor_reasoning": 0.6443,
+      "identity_val": 1.3174,
+      "mcp_val": 0.1001,
+      "procedure_val": 1.1782
+    }
+  },
+  "best_val_loss": 0.8652333333333333,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.0753,
+      "val_loss": 0.7547,
+      "val_ppl": 2.127,
+      "val_by_category": {
+        "agentic_coding": 1.1295,
+        "anchor_coding": 0.6346,
+        "anchor_math": 0.5058,
+        "anchor_reasoning": 0.8138,
+        "identity_val": 1.6544,
+        "mcp_val": 0.0174,
+        "procedure_val": 1.5296
+      },
+      "epoch_seconds": 484.3
+    }
+  ],
+  "fused": {
+    "model_name": "Zen 7 (35B-A3B AFQ 3-bit)",
+    "creator": "Hanzo AI & Zoo Labs Foundation (Zen LM)",
+    "base_model": "/Users/a/.hanzo/models/Qwen4-35B-A3B-3bit-text",
+    "adapter_dir": "/Users/a/.hanzo/models/Zen7-Qwen4-35B-A3B-Loop/identity_lora",
+    "lora_config": {
+      "rank": 32,
+      "scale": 2.0,
+      "dropout": 0.0,
+      "keys": [
+        "self_attn.q_proj",
+        "self_attn.k_proj",
+        "self_attn.v_proj",
+        "self_attn.o_proj",
+        "linear_attn.out_proj",
+        "mlp.shared_expert.gate_proj",
+        "mlp.shared_expert.up_proj",
+        "mlp.shared_expert.down_proj"
+      ]
+    },
+    "num_layers_adapted": 16,
+    "fused_quantized_layers": 76,
+    "baseline_val_loss": 0.6255,
+    "best_val_loss": 0.8652333333333333,
+    "fuse_seconds": 5.7
+  },
+  "total_seconds": 522.3,
+  "peak_memory_gb": 40.76
+}

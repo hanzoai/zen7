@@ -28,6 +28,11 @@ Zen 7 extends **Qwen4-35B-A3B** (`model_type: qwen4_moe`, 40 layers, 4-stream Hy
 - `train_zen7_pass_bias.py` — Metal GPU trainer (`nn.value_and_grad` + AdamW) for the 8,192 `pass_bias` parameters + standalone ablation + checkpoint export.
 - `eval_zen7_validation.py` — Paired 4-arm deterministic validation harness (NLL/PPL, expert routing Jaccard divergence, exact pass/fail accuracy, live tok/s).
 - `VALIDATION_REPORT.md` — Full honest empirical validation report.
+- `dataset_zen7_identity.py` — Zero-leakage Zen 7 identity, all 19 canonical Hanzo MCP (HIP-0300) tools, Hanzo procedures, agentic coding, and calibrated alignment dataset builder.
+- `train_zen7_identity.py` — Fast Metal-GDN MLX LoRA trainer (`9.04M` params, assistant-only loss masking) + mixed-precision AFQ 8/3-bit weight fusion.
+- `eval_zen7_identity.py` — Paired 33-prompt evaluation harness (zero-system-prompt identity, leadership, address, adversarial anti-leakage, HIP-0300 MCP `<tool_call>` XML, procedures, math/coding capability retention, benign dual-use non-refusal).
+- `bake_zen7_release.py` — In-place shard-by-shard BF16 baker (zero external adapters) + unified `zen7_loop_weights.safetensors` bundler (`config.json["zen7_loop"]`).
+- `export_and_publish_zen7.py` — Disk-safe multi-quant exporter & HF publisher (`zenlm/zen7-35b-a3b`, `-mlx-{2,3,4,6,8}bit`, `-GGUF`, plus `hanzoai/zen7`, `zooai/zen7`, `zenlm/zen-family` discovery cards).
 
 ## Running
 
