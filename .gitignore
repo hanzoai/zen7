@@ -25,5 +25,6 @@ identity_training_metrics_*.json
 identity_eval_report_v*.json
 identity_eval_arm*.json
 open_bench_arm*.json
+open_bench_report_v*.json
 
 

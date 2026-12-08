@@ -13,6 +13,7 @@ tags:
 - zoo
 - code
 - agentic-coding
+- mode
 - moe
 - mcp
 - mlx
@@ -21,7 +22,7 @@ tags:
 
 # Zen 7 Coder (`zenlm/zen7-coder`)
 
-**Zen 7 Coder** is the open-weight agentic software engineering specialist from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)), built on the **Zen 7 (35B-A3B MoE)** foundation and tracked under [`hanzoai/ml#98`](https://github.com/hanzoai/ml/issues/98).
+**Zen 7 Coder** is the open-weight agentic software engineering specialist from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)), built on the **Zen 7 (35B-A3B MoDE)** foundation and tracked under [`hanzoai/ml#98`](https://github.com/hanzoai/ml/issues/98).
 
 Released under **Apache 2.0**, Zen 7 Coder is trained exclusively on license-cleared public open-source software repositories, verified engineering workflows, and public benchmarks (`0` private internal repository paths).
 
@@ -35,7 +36,7 @@ Released under **Apache 2.0**, Zen 7 Coder is trained exclusively on license-cle
 | **Base Model** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) |
 | **License** | Apache 2.0 (Open Weights) |
 | **Pipeline Tag** | `text-generation` |
-| **Parameters** | 35B total / ~3B active per token (sparse MoE: 256 routed experts, top-8 routing + dense shared expert) |
+| **Parameters** | 35B total / ~3B active per token (sparse MoDE: 256 routed experts, top-8 routing + dense shared expert) |
 | **Languages** | TypeScript/TSX, Rust, Go, Python, SQL, Solidity, Shell, C/C++ |
 | **Data Boundary** | Public OSS only — automated leak screening (`0` private internal repository paths) |
 
@@ -56,19 +57,17 @@ Released under **Apache 2.0**, Zen 7 Coder is trained exclusively on license-cle
 
 ---
 
-## Verified Benchmark Gates
+## Benchmark Publication Policy
 
-Zen 7 Coder is gated on independent executable coding, math, and general reasoning benchmarks alongside multi-turn MCP tool accuracy and zero-leakage checks.
-
-| Model / Checkpoint | HumanEval (`pass@1`) | GSM8K (`exact`) | MMLU (`general`) | MCP & Coding Eval | Leaks | Status |
-|---|---:|---:|---:|---|---:|---|
-| **35B-A3B Base (Reference)** | `95.0%` (`38/40`) | `95.0%` (`38/40`) | `81.7%` (`49/60`) | Baseline | — | Verified (`open_bench_report_v2.json`) |
-| **Zen 7 Retention Milestone (v3)** | `87.5%` (`35/40`) | **`95.0%`** (`38/40`) | **`90.0%`** (`54/60`, **`+8.3`**) | `12/12` MCP (`100%`) | **`0`** | Verified (`open_bench_report_v3_deep.json`) |
-| **Zen 7 Coder (Public Release)** | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` |
+Interim development evaluations remain private while training and verification are underway. **Final Zen 7 Coder benchmark receipts** — covering independent executable coding, math, and reasoning benchmarks (**HumanEval** `pass@1`, **GSM8K**, **MMLU**) alongside multi-turn HIP-0300 MCP tool accuracy and automated zero-leakage checks — will be published alongside the signed final release weights.
 
 ---
 
 ## Quickstart
+
+### 1-Click Local Coding in Hanzo Desktop
+
+Download **[Hanzo Desktop](https://hanzo.app)** ([hanzo.ai/download](https://hanzo.ai/download)) to install and run Zen 7 Coder completely offline on Apple Silicon, Windows, or Linux with zero cloud egress.
 
 ### Local Agentic Coding with Hanzo CLI & Hanzo Engine
 
@@ -103,7 +102,7 @@ model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", devic
 ## Privacy & Public OSS Guarantee
 
 - **Zero Private-Code Contamination:** Zen 7 Coder is built strictly from license-cleared public open-source codebases, public documentation, and public benchmarks, verified at `0` private repository leaks before release.
-- **No Unverified Claims:** All benchmark entries for unfinished builds remain explicitly marked `Pending live gate` until verified receipts are produced.
+- **Final Signed Receipts Only:** Interim research checkpoints remain private; only verified final benchmark receipts are published with final signed weights.
 
 ---
 
@@ -112,4 +111,4 @@ model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", devic
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc.
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111
-- **Links:** [hanzo.ai](https://hanzo.ai) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo) · [github.com/hanzoai/ml/issues/98](https://github.com/hanzoai/ml/issues/98)
+- **Links:** [hanzo.ai](https://hanzo.ai) · [hanzo.app](https://hanzo.app) · [hanzo.ai/beta](https://hanzo.ai/beta) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo) · [github.com/hanzoai/ml/issues/98](https://github.com/hanzoai/ml/issues/98)
