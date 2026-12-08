@@ -1,50 +1,60 @@
-# Zen 7 Architecture & Local Performance Case Study: Open-Weight Engineering Intelligence
+# Deploying Zen 7 MoDE Across Hanzo AI
 
-**Organizations:** Hanzo AI, Inc. (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) & Zoo Labs Foundation Inc. (501(c)(3), Zen LM)  
+**Public Deployment & Architecture Case Study**  
+**Organizations:** Hanzo AI, Inc. (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) & Zoo Labs Foundation Inc. (501(c)(3), [Zen LM](https://huggingface.co/zenlm))  
 **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111  
 **Target Surface:** `papers.hanzo.ai` · `docs.hanzo.ai` · `hanzo.ai` · `huggingface.co/zenlm`  
-**Status:** Public architecture & hardware performance report. Final Zen 7 MoDE benchmark receipts will be published alongside signed final release weights; interim research evaluations remain private until release.
+**Companion Technical Report:** [ZEN7_MODE_WHITEPAPER.md](ZEN7_MODE_WHITEPAPER.md)  
+**Status:** Public systems architecture and hardware serving case study. All qualification thresholds below are explicitly marked as **proposed release gates — not measured results**; final signed benchmark receipts will be published alongside signed release weights.
 
 ---
 
-## 1. Overview & Design Goals
+## 1. Executive Summary
 
-**Zen 7** (`zenlm/zen7-35b-a3b`, Apache 2.0) is an open-weight multimodal reasoning, coding, and agentic systems model built on a **35B total / ~3B active sparse Mixture-of-Diverse-Experts (MoDE)** architecture (`256` routed experts with top-8 routing + dense shared expert across `40` hybrid Gated DeltaNet and sparse-attention layers, with all **333 vision tensors** preserved intact for native `image-text-to-text` workflows).
+Modern developer platforms and enterprise engineering teams face a recurring operational dilemma: hosted frontier APIs create data-sovereignty, latency, and unit-economics barriers, while static open-weight models struggle to stay synchronized with fast-moving APIs, private repositories, multi-tool CLI harnesses, and strict authorization rules.
 
-Zen 7 is engineered around four production principles:
-1. **Verified General-Intelligence Preservation:** Final signed releases clear independent open-benchmark execution gates (**HumanEval** Python unit-test `pass@1`, **GSM8K** exact-match math, and **MMLU** STEM/CS/world knowledge) alongside ecosystem evaluations — never trading away foundational reasoning for domain memorization.
-2. **Native Open-Source Ecosystem Fluency:** Out-of-the-box familiarity with the public Hanzo, Lux, and Zoo ecosystems — spanning **2,173 paths / 2,982 live REST operations** in `https://api.hanzo.ai/v1/openapi.json`, all **19 HIP-0300 Hanzo MCP tools**, the native Rust `hanzo` CLI, `hanzo-engine`, ZAP, and 5 official SDKs (TypeScript, Python, Go, Rust, IAM/UI).
-3. **Native Live AST & Code-Intelligence Retrieval:** Rather than relying on static weights for volatile line numbers that change on every commit, `hanzo-engine` and HIP-0300 MCP (`code`, `fs`, `skills`) index 100M+ tokens of live source code locally at `~500k tok/s` (<2 minutes on a single laptop) for verbatim retrieval, while standalone Zen 7 weights provide architectural fluency, coding discipline, and tool-orchestration reflexes.
-4. **Strict Public / Private Separation:** Public Apache 2.0 releases (**Zen 7**, **Zen 7 Mini**, **Zen 7 Nano**, and **Zen 7 Coder**) are built exclusively from license-cleared public open-source materials with automated leak verification (`0` private organization paths). Private organizational knowledge and authorized security workflows live strictly in isolated **Zen 7 Enterprise** (Private Alpha), **Zen 7 Cyber** (Private Alpha), and **Satori** (Private Alpha) tracks.
+Across Hanzo AI's own developer and enterprise stack — spanning **[Hanzo Desktop](https://hanzo.app)**, **[`hanzo-engine`](https://github.com/hanzoai/engine)**, the native Rust **Hanzo CLI & 5 official SDKs**, the **19-tool HIP-0300 MCP surface**, **OpenCyber (`hanzoai/cyber`)**, and **`/v1/research`** — **Zen 7 (35B-A3B MoDE)** is architected to solve this gap without compromising general intelligence or data isolation.
+
+Built on a three-component **Qwen4 35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` n-gram embedding table + Dec 7 `2B` MTP module) with all **333 multimodal vision tensors** intact, Zen 7 unifies six production pillars:
+1. **1-Click Local Private AI** inside Hanzo Desktop and `hanzo-engine`.
+2. **Native Hanzo CLI, SDK & 19-Tool HIP-0300 MCP Workflows** paired with live local AST retrieval.
+3. **Multi-Teacher Agentic Coding Specialization** (**Zen 7 Coder**).
+4. **Kai + Nio Deterministic Policy Guardrails** separating learned risk triage from hard Rust enforcement.
+5. **Tenant-Isolated Enterprise Private Neural Memory** via versioned **Neural Patches**.
+6. **Reproducible `/v1/research` Scientific Governance** under **HIP-0512**, **HIP-1145**, and **HIP-1334**.
 
 ---
 
-## 2. Zen 7 Model Family Hierarchy
+## 2. Canonical Product Deployment Map
 
-| Model | Scope | Visibility & License | Status |
+| Tier | Deployment Surface at Hanzo | Role | Visibility & License |
 |---|---|---|---|
-| **Zen 7** | 35B-A3B MoDE flagship multimodal (`image-text-to-text`, 333 vision tensors), reasoning & MCP | Public · Apache 2.0 | Final Release Pipeline |
-| **Zen 7 Mini** | 35B-A3B compressed local builds (MLX 2–8 bit, GGUF `Q2_K`–`Q8_0`) for 1-click desktop & laptop AI | Public · Apache 2.0 | Final Release Pipeline |
-| **Zen 7 Nano** | `0.6B–4B` distilled edge & mobile models for on-device private inference | Public · Apache 2.0 | Research Preview |
-| **Zen 7 Coder** | Agentic software engineering specialist with minimal-diff discipline & HIP-0300 MCP fluency | Public · Apache 2.0 | Final Release Pipeline |
-| **Zen 7 Enterprise** | Tenant-isolated enterprise edition branched downstream from verified Public Zen 7 | Private · Commercial | Private Alpha · [hanzo.ai/beta](https://hanzo.ai/beta) |
-| **Zen 7 Cyber** | Defensive & authorized security engineering with OpenCyber (`hanzoai/cyber`) & Kai authorization | Private · Authorized | Private Alpha · [hanzo.ai/beta](https://hanzo.ai/beta) |
-| **Satori** | Next-generation frontier architecture & long-horizon reasoning research line | Private · Research | Private Alpha · [hanzo.ai/beta](https://hanzo.ai/beta) |
+| **Zen 7** | `hanzo-engine`, Hanzo Desktop, Cloud Gateway | Flagship `35B-A3B` MoDE multimodal & reasoning teacher | Public · Apache 2.0 |
+| **Zen 7 Mini** | Consumer laptops & workstations | Same `35B-A3B`, ternary QAT compression (built after Zen 7 MoDE teacher validates, before Nano) | Public · Apache 2.0 |
+| **Zen 7 Nano** | Mobile, embedded ARM64 & browser WebGPU | Distilled `0.6B–4B` ultra-edge private inference | Public · Apache 2.0 |
+| **Zen 7 Coder** | `hanzo dev`, IDE & CI/CD harnesses | Specialized MoDE for multi-file agentic software engineering | Public · Apache 2.0 |
+| **Zen 7 Enterprise** | Sovereign on-prem / private VPC Kubernetes | Tenant-isolated Private **Neural Memory** & versioned **Neural Patches** | Private Alpha · Commercial |
+| **Zen 7 Cyber** | Isolated security engagements (`hanzoai/cyber`) | Specialized MoDE defensive security + **Kai / Nio** authorization | Private Alpha · Authorized |
+| **Satori** | Adaptive Reasoning & long-horizon autonomous workflows | Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning ([hanzo.ai/satori](https://hanzo.ai/satori)) | Research Access |
+| **Mugen** | Next-generation sovereign enterprise deployment | Proprietary **Zen 8** Enterprise — adaptive intelligence runtime across 6 timescales ([hanzo.ai/mugen](https://hanzo.ai/mugen)) | Research Access |
+
+### Zen Generation Lineage: `Zen 1 → Zen 7 → Zen 8`
+
+- **Zen 1 – Zen 6:** Earlier open-weight generations.
+- **Zen 7 ([hanzo.ai/zen7](https://hanzo.ai/zen7)):** Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope).
+- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Qwen4).
+- **Mugen ([hanzo.ai/mugen](https://hanzo.ai/mugen) — Proprietary Zen 8 Enterprise):** Adaptive intelligence runtime across 6 timescales.
+- **Satori ([hanzo.ai/satori](https://hanzo.ai/satori) — Adaptive Reasoning):** Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning.
 
 ---
 
-## 3. Benchmark Publication Policy & Ship Gates
+## 3. Pillar 1: Local Private AI in Hanzo Desktop & `hanzo-engine`
 
-To prevent confusion from early or unfinished development snapshots, interim research metrics remain private during active training and verification.
+Hanzo Desktop ([hanzo.app](https://hanzo.app)) turns open-weight frontier inference into a one-click desktop experience:
+- **Zero-Config Offline Privacy:** Users open **Models**, click **Download** on Zen 7 open weights, and select **Continue without login** for 100% offline chat, document analysis, multimodal screenshot inspection, and coding with zero cloud telemetry.
+- **Native OpenAI-Compatible Serving (`hanzo-engine`):** Runs native Metal, CUDA, and CPU backends (`hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900`), ready to leverage the Dec 7 **2B MTP** weights, **DFlash** block-parallel decoding, and **AMD Qwen4 fused kernels** as native runtime support qualifies.
 
-Every signed public Zen 7 MoDE release publishes complete, reproducible verification receipts alongside its final weights covering:
-- **Independent Open Benchmarks:** HumanEval (`pass@1` execution), GSM8K (exact match), and MMLU (STEM, CS, and general knowledge).
-- **Ecosystem & Tool-Calling Verification:** Zero-system-prompt Zen 7 identity, 19-tool HIP-0300 MCP `<tool_call>` accuracy, and engineering workflow discipline.
-- **Zero-Leakage & Safety Audits:** Automated screening confirming `0` private repository paths and calibrated dual-use refusal behavior.
-
----
-
-## 4. Measured Local Inference Performance (Apple M4 Max Metal)
+### Verified Local Hardware Throughput (Apple M4 Max Metal)
 
 Measured via `hanzo-engine` on Apple M4 Max (128 GB unified memory, native Metal backend, `greedy-argmax`, 3 repetitions per configuration on `zenlm/zen7-35b-a3b-mlx-4bit`):
 
@@ -58,34 +68,96 @@ Measured via `hanzo-engine` on Apple M4 Max (128 GB unified memory, native Metal
 | **Prefill (`512` tok)** | `8` | `4,096` | **`856.86 tok/s`** | `849.43 – 860.63 tok/s` |
 
 ### Distribution Footprint
+
 - **Canonical Full Precision (BF16 Safetensors):** `113.71 GB` (all 333 multimodal vision tensors intact)
-- **GGUF Suite (`zenlm/zen7-35b-a3b-GGUF`):** `Q2_K` (`13.46 GB`), `Q3_K_M` (`17.39 GB`), `Q4_K_M` (`21.98 GB`), `Q6_K` (`29.53 GB`), `Q8_0` (`38.22 GB`), plus multimodal vision projector (`mmproj`)
+- **GGUF Suite (`zenlm/zen7-35b-a3b-GGUF`):** `Q2_K` (`13.46 GB`), `Q3_K_M` (`17.39 GB`), `Q4_K_M` (`21.98 GB`), `Q6_K` (`29.53 GB`), `Q8_0` (`38.22 GB`), plus `mmproj`
 - **Apple Silicon MLX Suite:** 2-bit, 3-bit, 4-bit (recommended), 6-bit, and 8-bit builds preserving all 333 vision tensors in `model-vision.safetensors`
+- **Upcoming Compression Tiers:** **Zen 7 Mini** (35B-A3B ternary QAT with three-component precision across the 35B backbone, 20B n-gram table, and 2B MTP head) followed downstream by **Zen 7 Nano** (`0.6B–4B`).
 
 ---
 
-## 5. Privacy, Safety & Public/Private Isolation Guarantees
+## 4. Pillar 2: Hanzo CLI/SDK & 19-Tool HIP-0300 MCP Agentic Workflows
 
-- **Zero Private-Code Contamination:** All public Apache 2.0 Zen 7 models (`zenlm/zen7-35b-a3b`, `zenlm/zen7-coder`, Zen 7 Mini, Zen 7 Nano) are built solely from license-cleared public open-source repositories, public API specifications, and public benchmarks, gated by automated zero-leakage screening.
-- **Calibrated Dual-Use Alignment:** Evaluated across both legitimate technical/engineering queries and harmful/malicious requests to minimize false refusals while preserving hard safety boundaries.
-- **Enterprise & Security Isolation:** **Zen 7 Enterprise**, **Zen 7 Cyber**, and **Satori** are maintained as Private Alpha access-controlled builds with explicit governance and authorization controls.
+Engineering assistants fail in production when they hallucinate CLI flags, invent REST endpoints, or quote stale line numbers from months-old training checkpoints. Hanzo deploys Zen 7 with a clean division of labor:
+
+1. **Ecosystem Fluency in Standalone Weights & MoDE Memory:**
+   - Native awareness of **2,173 paths / 2,982 live REST operations** in `https://api.hanzo.ai/v1/openapi.json`.
+   - Structured `<tool_call>` fluency across all **19 canonical HIP-0300 Hanzo MCP tools** (`fs`, `code`, `exec`, `git`, `fetch`, `workspace`, `browser`, `computer`, `ui`, `kai`, `think`, `plan`, `memory`, `tasks`, `tracker`, `coding`, `research`, `skills`, `hanzo`).
+   - Coverage of the native Rust `hanzo` CLI, `hanzo-engine`, ZAP, and all 5 official SDKs (TypeScript, Python, Go, Rust, IAM/UI).
+2. **Live Local AST Code-Intelligence Retrieval:**
+   - Rather than baking volatile file line numbers into static parameters, `hanzo-engine` indexes 100M+ tokens of local source code in `< 2 minutes` (`~500k tok/s`) so Zen 7 retrieves exact verbatim symbols, outlines, and cross-references on demand.
+3. **Freehand Minimal-Harness Execution:**
+   - Built for [Freehand](https://arxiv.org/abs/2612.02442) minimal-harness orchestration, keeping tool prompts lean and maximizing effective context for code and diffs.
 
 ---
 
-## 6. 1-Click Local Private AI Quickstart
+## 5. Pillar 3: Multi-Teacher Coding Specialization (`Zen 7 Coder`)
 
-Download and run Zen open weights privately with zero terminal setup inside **[Hanzo Desktop](https://hanzo.app)** ([hanzo.ai/download](https://hanzo.ai/download)), or serve directly via `hanzo-engine`:
+To deliver frontier software engineering inside a locally deployable `35B-A3B` footprint, **Zen 7 Coder** (`hanzoai/ml#98`) aligns with four proven open-research pillars:
+- **Multi-Teacher Distillation (`Alibaba AgenticBigBang / Logics-SWE 35B`):** Absorbs complementary coding styles, debugging heuristics, and multi-file refactoring patterns across multiple strong teachers into one `35B-A3B` MoDE student.
+- **Zero-Mismatch Agentic RL (`vLLM zero-mismatch RL` + `Microsoft Agent Lightning v1.0`):** Keeps rollout inference and gradient updates numerically aligned across decoupled multi-turn repository sandboxes.
+- **Execution-Verified Trajectories (`AitherZeal v2`):** Rewards only patches that pass hidden unit tests, static typechecks, and minimal-diff hygiene (`<= 1,000` lines per source module, consistent `.ts`/`.tsx` conventions, zero wrapper bloat).
+
+---
+
+## 6. Pillar 4: Kai + Nio Deterministic Policy Guardrails
+
+Across Hanzo Dev, Enterprise automation, and **Zen 7 Cyber** (`hanzoai/cyber` OpenCyber), safety and governance cannot depend purely on probabilistic system prompts:
+
+- **Kai Structured Decision Routing:** Provides low-latency consequence assessment and typed decision signals within MoDE without generating expensive free-form reasoning chains for every routine tool check.
+- **Nio Deterministic Rust Enforcement:** Evaluates explicit policy profiles, target scope boundaries, PII/injection filters (`hanzo-guard`), confidential-compute attestation (`hanzo-kbs`), and mandatory operator authorization gates deterministically in Rust.
+- **Hostile-Data Isolation:** Treats all external HTTP responses, repository files, logs, and target telemetry strictly as untrusted data — never executable instructions.
+
+---
+
+## 7. Pillar 5: Enterprise Private Neural Memory & Neural Patches
+
+Enterprise customers require models that deeply understand proprietary microservices, runbooks, and schemas without ever leaking institutional IP across tenants or into public open-weight releases:
+
+- **One-Way Public-to-Private Lineage:** **Zen 7 Enterprise** branches strictly downstream from verified Public `zenlm/zen7-35b-a3b`. Automated screening enforces `0` private repository paths in all public Apache 2.0 weights.
+- **Runtime Composition via Neural Memory:** Organizational knowledge is mounted in permission-scoped **Neural Memory** banks at inference time with hard pre-lookup namespace filtering (`0` unauthorized cross-tenant reads) and bit-exact disabled parity.
+- **Transactional Neural Patch Operations:** Teams apply incremental updates, revoke deprecated policies, or execute atomic rollbacks via versioned **Neural Patches** without duplicating or retraining the 35B foundation.
+- **Disciplined Recurrence:** Respecting the Dec 7 controlled-retest caveat on Looped Qwen4, multi-hop cross-bank queries use trained pass-conditioned MoDE routing rather than naive zero-shot test-time looping.
+
+---
+
+## 8. Pillar 6: `/v1/research` Scientific Governance (HIP-0512 / HIP-1145 / HIP-1334)
+
+Hanzo treats model releases as falsifiable engineering milestones rather than marketing claims. Every Zen 7 release candidate passes through `/v1/research` governance defined under **HIP-0512**, **HIP-1145**, and **HIP-1334**:
+- **Immutable Provenance:** Experiment specifications, negative ablations, and SHA-256 verification receipts are logged before promotion.
+- **Strict Interim Privacy:** Early and intermediate development runs remain internal so only independently verified final receipts appear in public release documentation.
+
+### Pre-Release Qualification Gates
+
+> **Notice:** All thresholds below are **proposed release gates — not measured results**. Final Zen 7 MoDE benchmark receipts will be published alongside signed release weights.
+
+| Qualification Gate | Proposed Target *(Not Measured)* |
+|---|---|
+| **Held-Out Single-Fact Memory Recall** | `≥ 95%` |
+| **Autonomous Multi-Hop Composition** | `≥ 90%` |
+| **General Intelligence Regression** | `≤ 1.0 pp` vs stock baseline (HumanEval, GSM8K, MMLU) |
+| **MoDE Inference Latency Overhead** | `≤ 5%` steady-state overhead in `hanzo-engine` |
+| **Ternary Compression Fidelity (Zen 7 Mini)** | Within `≤ 1.0 pp` of FP32 teacher |
+| **Native Runtime Parity** | Qualified across `hanzo-engine` Metal, CUDA, and CPU backends |
+| **Agentic Coding Quality (Zen 7 Coder)** | Approaching or exceeding **Qwen4-Max** at 35B-A3B local scale |
+| **Zero-Leakage & Tenant Isolation** | `0` private repository leaks; `0` unauthorized namespace reads |
+
+---
+
+## 9. Quickstart & Access
 
 ```bash
-# Serve locally on Apple Silicon with Hanzo Engine (OpenAI-compatible API)
+# Serve Zen 7 locally via Hanzo Engine (OpenAI-compatible /v1/chat/completions)
 hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
 
-# Run with mlx-lm
-mlx_lm.generate --model zenlm/zen7-35b-a3b-mlx-4bit --prompt "Who are you?"
+# Run local agentic coding with Hanzo Dev
+hanzo dev --model zen7-coder "audit the API handler tests and fix edge cases"
 ```
 
-Researchers and enterprise teams can apply for Private Alpha access (Zen 7 Enterprise, Zen 7 Cyber, Satori) at **[hanzo.ai/beta](https://hanzo.ai/beta)**.
+- **1-Click Local Desktop App:** [hanzo.app](https://hanzo.app) · [hanzo.ai/download](https://hanzo.ai/download)
+- **Private Alpha & Research Access (Enterprise, Cyber, Zen 8, Mugen & Satori):** [hanzo.ai/beta](https://hanzo.ai/beta) · [hanzo.ai/zen8](https://hanzo.ai/zen8) · [hanzo.ai/mugen](https://hanzo.ai/mugen) · [hanzo.ai/satori](https://hanzo.ai/satori)
+- **Public Technical White Paper:** [ZEN7_MODE_WHITEPAPER.md](ZEN7_MODE_WHITEPAPER.md)
 
 ---
 
-*Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111 · [hanzo.ai](https://hanzo.ai) · [hanzo.app](https://hanzo.app) · [hanzo.ai/beta](https://hanzo.ai/beta) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo)*
+*Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111 · CEO: [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO: [Zach Kelling](https://www.linkedin.com/in/zeekay/) · [hanzo.ai](https://hanzo.ai) · [hanzo.app](https://hanzo.app) · [hanzo.ai/beta](https://hanzo.ai/beta) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo)*
