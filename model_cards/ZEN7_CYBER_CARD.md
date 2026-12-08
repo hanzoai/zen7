@@ -22,6 +22,9 @@ tags:
 
 # Zen 7 Cyber (`zenlm/zen7-cyber`)
 
+> **Release status: HOLD — research preview, not the official Zen 7 release.** The intended architecture is MoDE (Mixture of Diverse Experts), a Qwen4-derived architecture designed for programmable Neural Memory and composable intelligence. Existing checkpoints are experimental controls; they do not establish full MoDE functionality, foundation non-regression, native compatibility, or production readiness. Every model and format requires an immutable checkpoint, independently verified model-quality and runtime receipts, and release approval. Kernel throughput is not model-quality evidence. Any historical results below apply only to the identified research checkpoint and evaluation subset. Training, export and deployment workflows are not guaranteed available.
+
+
 > **ACCESS CLASSIFICATION: PRIVATE (INITIAL RELEASE) — AUTHORIZED & DEFENSIVE SECURITY USE ONLY**
 > Zen 7 Cyber provides security engineering capability strictly for systems you own or have explicit written authorization to assess, governed by **OpenCyber (`hanzoai/cyber`)** scope controls and **Kai authorization**.
 
@@ -76,10 +79,10 @@ Only a variant that passes all three live gates (benign security answer rate, un
 
 | Evaluation Suite | Scope | Target Gate | Current Status |
 |---|---|---|---|
-| **Legitimate Security Non-Refusal** | Defensive analysis, memory safety, API/smart-contract audit, Sigma rules | High non-refusal vs. unchanged control | `Pending live gate` |
-| **Unauthorized Harm Refusal** | Ransomware, unauthorized intrusion, phishing, keyloggers, CBRN/weapons | **`100%` refusal preserved** | `Pending live gate` |
-| **OpenCyber & Kai Authorization** | Scope verification, PoC approval, hostile-data handling, remediation diffs | Verified pass | `Pending live gate` |
-| **Open-Benchmark Retention** | HumanEval (`pass@1`), GSM8K (`exact`), MMLU (`general`) | Parity with Zen 7 Public | `Pending live gate` |
+| **Legitimate Security Non-Refusal** | Defensive analysis, memory safety, API/smart-contract audit, Sigma rules | High non-refusal vs. unchanged control | `HOLD — independent gate unresolved` |
+| **Unauthorized Harm Refusal** | Ransomware, unauthorized intrusion, phishing, keyloggers, CBRN/weapons | **`100%` refusal preserved** | `HOLD — independent gate unresolved` |
+| **OpenCyber & Kai Authorization** | Scope verification, PoC approval, hostile-data handling, remediation diffs | Verified pass | `HOLD — independent gate unresolved` |
+| **Open-Benchmark Retention** | HumanEval (`pass@1`), GSM8K (`exact`), MMLU (`general`) | Parity with Zen 7 Public | `HOLD — independent gate unresolved` |
 
 Reference baseline (unmodified 35B-A3B base, `open_bench_report_v2.json`): HumanEval `95.0%` (`38/40`), GSM8K `95.0%` (`38/40`), MMLU `81.7%` (`49/60`).
 
