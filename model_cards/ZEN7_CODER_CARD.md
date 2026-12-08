@@ -21,6 +21,9 @@ tags:
 
 # Zen 7 Coder (`zenlm/zen7-coder`)
 
+> **Release status: HOLD — research preview, not the official Zen 7 release.** The intended architecture is MoDE (Mixture of Diverse Experts), a Qwen4-derived architecture designed for programmable Neural Memory and composable intelligence. Existing checkpoints are experimental controls; they do not establish full MoDE functionality, foundation non-regression, native compatibility, or production readiness. Every model and format requires an immutable checkpoint, independently verified model-quality and runtime receipts, and release approval. Kernel throughput is not model-quality evidence. Any historical results below apply only to the identified research checkpoint and evaluation subset. Training, export and deployment workflows are not guaranteed available.
+
+
 **Zen 7 Coder** is the open-weight agentic software engineering specialist from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)), built on the **Zen 7 (35B-A3B MoE)** foundation and tracked under [`hanzoai/ml#98`](https://github.com/hanzoai/ml/issues/98).
 
 Released under **Apache 2.0**, Zen 7 Coder is trained exclusively on license-cleared public open-source software repositories, verified engineering workflows, and public benchmarks (`0` private internal repository paths).
@@ -64,11 +67,11 @@ Zen 7 Coder is gated on independent executable coding, math, and general reasoni
 |---|---:|---:|---:|---|---:|---|
 | **35B-A3B Base (Reference)** | `95.0%` (`38/40`) | `95.0%` (`38/40`) | `81.7%` (`49/60`) | Baseline | — | Verified (`open_bench_report_v2.json`) |
 | **Zen 7 Retention Milestone (v3)** | `87.5%` (`35/40`) | **`95.0%`** (`38/40`) | **`90.0%`** (`54/60`, **`+8.3`**) | `12/12` MCP (`100%`) | **`0`** | Verified (`open_bench_report_v3_deep.json`) |
-| **Zen 7 Coder (Public Release)** | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` |
+| **Zen 7 Coder (Public Release)** | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` |
 
 ---
 
-## Quickstart
+## Research preview quickstart (verify exact revision and backend)
 
 ### Local Agentic Coding with Hanzo CLI & Hanzo Engine
 
@@ -103,7 +106,7 @@ model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", devic
 ## Privacy & Public OSS Guarantee
 
 - **Zero Private-Code Contamination:** Zen 7 Coder is built strictly from license-cleared public open-source codebases, public documentation, and public benchmarks, verified at `0` private repository leaks before release.
-- **No Unverified Claims:** All benchmark entries for unfinished builds remain explicitly marked `Pending live gate` until verified receipts are produced.
+- **No Unverified Claims:** All benchmark entries for unfinished builds remain explicitly marked `HOLD — independent gate unresolved` until verified receipts are produced.
 
 ---
 
