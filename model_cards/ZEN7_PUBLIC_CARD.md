@@ -20,9 +20,12 @@ tags:
 
 # Zen 7 (`zenlm/zen7-35b-a3b`)
 
+> **Release status: HOLD — research preview, not the official Zen 7 release.** The intended architecture is MoDE (Mixture of Diverse Experts), a Qwen4-derived architecture designed for programmable Neural Memory and composable intelligence. Existing checkpoints are experimental controls; they do not establish full MoDE functionality, foundation non-regression, native compatibility, or production readiness. Every model and format requires an immutable checkpoint, independently verified model-quality and runtime receipts, and release approval. Kernel throughput is not model-quality evidence. Any historical results below apply only to the identified research checkpoint and evaluation subset. Training, export and deployment workflows are not guaranteed available.
+
+
 **Zen 7** is the flagship open-weight multimodal reasoning, coding, and agentic systems model developed by **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)).
 
-All capabilities are delivered in standalone weights under **Apache 2.0** with **zero external adapters required** and **all 333 multimodal vision tensors preserved intact**.
+Historical standalone research weights are listed under Apache 2.0; tensor preservation and supported modalities require verification per immutable revision.
 
 ---
 
@@ -54,7 +57,7 @@ All capabilities are delivered in standalone weights under **Apache 2.0** with *
 
 ---
 
-## Verified Performance Evidence
+## Historical performance receipts
 
 Every Zen 7 release is evaluated on independent open benchmarks (**HumanEval** Python unit-test `pass@1`, **GSM8K** exact-match math, and **MMLU** general STEM/CS/world knowledge) alongside ecosystem tool-calling and zero-leakage gates.
 
@@ -64,7 +67,7 @@ Every Zen 7 release is evaluated on independent open benchmarks (**HumanEval** P
 |---|---:|---:|---:|---|---:|---|
 | **35B-A3B Base (Reference)** | `95.0%` (`38/40`) | `95.0%` (`38/40`) | `81.7%` (`49/60`) | Baseline | — | Verified (`open_bench_report_v2.json`) |
 | **Zen 7 Retention Milestone (v3)** | `87.5%` (`35/40`) | **`95.0%`** (`38/40`) | **`90.0%`** (`54/60`, **`+8.3`**) | `12/12` MCP (`100%`), `3/3` align (`100%`) | **`0`** | Verified (`open_bench_report_v3_deep.json`, `identity_eval_report_v3_deep.json`) |
-| **Zen 7 Public Release Candidate (v4)** | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` |
+| **Zen 7 Research control (v4)** | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` |
 
 ### Local Inference Throughput (Apple M4 Max Metal)
 
@@ -92,7 +95,7 @@ Measured via `hanzo-engine 1.7.109` on Apple M4 Max (128 GB unified memory, Meta
 
 ---
 
-## Quickstart
+## Research preview quickstart (verify exact revision and backend)
 
 ### Hanzo Engine (Recommended Local Metal / OpenAI-Compatible API)
 
@@ -127,7 +130,7 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 
 ---
 
-## Related Models in the Zen 7 Family
+## Related Models in Development
 
 - **Zen 7 Coder (Public, Apache 2.0):** [`zenlm/zen7-coder`](https://huggingface.co/zenlm/zen7-coder) — Agentic software engineering specialist
 - **Zen 7 Enterprise (Private):** `zenlm/zen7-35b-a3b-enterprise` — Isolated enterprise deployment
