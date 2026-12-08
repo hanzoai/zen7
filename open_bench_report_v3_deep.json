@@ -1,0 +1,21 @@
+{
+  "baked": {
+    "model": "/Users/a/.hanzo/models/Zen7-35B-A3B-mlx-4bit-v3",
+    "humaneval": {
+      "passed": 35,
+      "total": 40,
+      "pct": 87.5
+    },
+    "gsm8k": {
+      "passed": 38,
+      "total": 40,
+      "pct": 95.0
+    },
+    "mmlu": {
+      "passed": 54,
+      "total": 60,
+      "pct": 90.0
+    },
+    "elapsed_seconds": 153.7
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "bf16_repo": "zenlm/zen7-35b-a3b",
+  "mlx": [],
+  "gguf": [
+    {
+      "file": "Zen7-35B-A3B-PLE-Q8_0.gguf",
+      "quant": "PLE-Q8_0 (shared)",
+      "size_gb": 21.76
+    },
+    {
+      "file": "Zen7-35B-A3B-Q8_0.gguf",
+      "quant": "Q8_0",
+      "size_gb": 38.22
+    },
+    {
+      "file": "Zen7-35B-A3B-Q6_K.gguf",
+      "quant": "Q6_K",
+      "size_gb": 29.53
+    },
+    {
+      "file": "Zen7-35B-A3B-Q4_K_M.gguf",
+      "quant": "Q4_K_M",
+      "size_gb": 21.98
+    },
+    {
+      "file": "Zen7-35B-A3B-Q3_K_M.gguf",
+      "quant": "Q3_K_M",
+      "size_gb": 17.39
+    },
+    {
+      "file": "Zen7-35B-A3B-Q2_K.gguf",
+      "quant": "Q2_K",
+      "size_gb": 13.46
+    }
+  ],
+  "bf16_size_gb": 113.71
+}
