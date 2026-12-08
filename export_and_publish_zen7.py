@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import mlx.core as mx
 from huggingface_hub import HfApi
 from mlx_lm import convert as mlx_convert
 
@@ -83,7 +84,7 @@ tags:
 - mlx
 - gguf
 - qwen4_moe
-pipeline_tag: text-generation
+pipeline_tag: image-text-to-text
 library_name: {"mlx" if "mlx" in repo_id.lower() else ("gguf" if "gguf" in repo_id.lower() else "transformers")}
 ---
 
@@ -160,17 +161,78 @@ def export_mlx_quant(api: HfApi, bf16_dir: Path, bits: int, repo_id: str, keep_l
             q_bits=bits,
             quant_predicate=quant_pred,
         )
-        # Copy embedded zen7_loop weights + metadata + chat template
-        for extra in ("zen7_loop_weights.safetensors", "zen7_bake_manifest.json", "chat_template.jinja"):
+        # Copy embedded zen7_loop weights + metadata + chat template + vision preprocessors
+        for extra in (
+            "zen7_loop_weights.safetensors",
+            "zen7_bake_manifest.json",
+            "chat_template.jinja",
+            "preprocessor_config.json",
+            "video_preprocessor_config.json",
+        ):
             src = bf16_dir / extra
             if src.exists():
                 shutil.copy2(src, out_dir / extra)
+        # Preserve all 333 untouched vision tensors (`model.visual.*` / `model.vision_tower.*`)
+        # in a dedicated `model-vision.safetensors` shard so MLX exports retain full VLM weights
+        # while remaining 100% compatible with `mlx_lm` and `hanzo-engine`.
+        bf16_idx_p = bf16_dir / "model.safetensors.index.json"
+        out_idx_p = out_dir / "model.safetensors.index.json"
+        if bf16_idx_p.exists() and out_idx_p.exists():
+            bf16_idx = json.loads(bf16_idx_p.read_text(encoding="utf-8"))
+            vis_by_shard: dict[str, list[str]] = {}
+            for k, sf in bf16_idx.get("weight_map", {}).items():
+                if k.startswith(("model.visual.", "model.vision_tower.", "visual.", "vision_tower.")):
+                    vis_by_shard.setdefault(sf, []).append(k)
+            if vis_by_shard:
+                vis_tensors: dict[str, mx.array] = {}
+                for sf, keys in vis_by_shard.items():
+                    loaded = mx.load(str(bf16_dir / sf))
+                    for k in keys:
+                        vis_tensors[k] = loaded[k]
+                    del loaded
+                vis_shard = "model-vision.safetensors"
+                mx.save_safetensors(str(out_dir / vis_shard), vis_tensors)
+                out_idx = json.loads(out_idx_p.read_text(encoding="utf-8"))
+                for k in vis_tensors:
+                    out_idx["weight_map"][k] = vis_shard
+                out_idx_p.write_text(json.dumps(out_idx, indent=2) + "\n")
+                print(f"[mlx] Preserved {len(vis_tensors)} vision tensors -> {vis_shard}", flush=True)
+                del vis_tensors
+                mx.clear_cache()
+            # Preserve official Dec 7 `e45bb9529` Multi-Token Prediction (`mtp.*`) tensors
+            # in a dedicated `model-mtp-e45bb9529.safetensors` shard so MLX exports retain
+            # speculative MTP drafting while remaining 100% compatible with `mlx_lm` and `hanzo-engine`.
+            mtp_by_shard: dict[str, list[str]] = {}
+            for k, sf in bf16_idx.get("weight_map", {}).items():
+                if k.startswith(("mtp.", "model.mtp.")):
+                    mtp_by_shard.setdefault(sf, []).append(k)
+            if mtp_by_shard:
+                mtp_tensors: dict[str, mx.array] = {}
+                for sf, keys in mtp_by_shard.items():
+                    loaded = mx.load(str(bf16_dir / sf))
+                    for k in keys:
+                        norm_k = k[len("model."):] if k.startswith("model.mtp.") else k
+                        mtp_tensors[norm_k] = loaded[k]
+                    del loaded
+                mtp_shard = "model-mtp-e45bb9529.safetensors"
+                mx.save_safetensors(str(out_dir / mtp_shard), mtp_tensors)
+                out_idx = json.loads(out_idx_p.read_text(encoding="utf-8"))
+                for k in mtp_tensors:
+                    out_idx["weight_map"][k] = mtp_shard
+                out_idx_p.write_text(json.dumps(out_idx, indent=2) + "\n")
+                print(f"[mlx] Preserved {len(mtp_tensors)} Dec 7 e45bb9529 MTP tensors -> {mtp_shard}", flush=True)
+                del mtp_tensors
+                mx.clear_cache()
         bf16_cfg = json.loads((bf16_dir / "config.json").read_text())
         out_cfg_p = out_dir / "config.json"
         out_cfg = json.loads(out_cfg_p.read_text())
-        for k in ("zen7_loop", "zen7_release"):
+        for k in ("zen_architecture", "zen7_loop", "zen7_release", "zen7_mtp"):
             if k in bf16_cfg:
                 out_cfg[k] = bf16_cfg[k]
+        # Keep only `"quantization"` (remove duplicate `"quantization_config"` mirror written by mlx_lm.convert)
+        # so both `mlx_lm` and every version of Rust `hanzo-engine` (serde alias) parse config.json cleanly.
+        if "quantization" in out_cfg and "quantization_config" in out_cfg:
+            out_cfg.pop("quantization_config", None)
         out_cfg_p.write_text(json.dumps(out_cfg, indent=2) + "\n")
     else:
         print(f"[mlx] Reusing already-verified {bits}-bit MLX build at {out_dir}", flush=True)
@@ -193,10 +255,12 @@ mlx_lm.generate --model {repo_id} --prompt "Who are you?"
     return {"repo": repo_id, "bits": bits, "size_gb": size_gb, "seconds": dt}
 
 
-def export_gguf_suite(api: HfApi, bf16_dir: Path, repo_id: str, quants: list[str]) -> list[dict[str, Any]]:
+def export_gguf_suite(api: HfApi, bf16_dir: Path, repo_id: str, quants: list[str], reuse_q8: bool = False) -> list[dict[str, Any]]:
     gguf_dir = SCRATCH_ROOT / "zen7-gguf"
-    if gguf_dir.exists():
-        shutil.rmtree(gguf_dir)
+    q8_path = gguf_dir / "Zen7-35B-A3B-Q8_0.gguf"
+    if not (reuse_q8 and q8_path.exists()):
+        if gguf_dir.exists():
+            shutil.rmtree(gguf_dir)
     gguf_dir.mkdir(parents=True, exist_ok=True)
     api.create_repo(repo_id=repo_id, repo_type="model", exist_ok=True, private=False)
 
@@ -204,63 +268,91 @@ def export_gguf_suite(api: HfApi, bf16_dir: Path, repo_id: str, quants: list[str
     env["PYTHONPATH"] = f"{LLAMA_CPP_DIR / 'gguf-py'}:{env.get('PYTHONPATH', '')}"
     exported: list[dict[str, Any]] = []
 
-    # 1. Export shared Per-Layer Embedding (PLE) GGUF once so all quants share it cleanly.
-    ple_path = gguf_dir / "Zen7-35B-A3B-PLE-Q8_0.gguf"
-    print(f"[gguf] Exporting shared PLE table -> {ple_path} ...", flush=True)
-    subprocess.run(
-        [
-            PYTHON_BIN,
-            str(CONVERT_GGUF),
-            str(bf16_dir),
-            "--outfile",
-            str(ple_path),
-            "--outtype",
-            "q8_0",
-            "--ple-only",
-        ],
-        check=True,
-        env=env,
-    )
-    ple_gb = round(ple_path.stat().st_size / 1e9, 2)
-    print(f"[gguf] Uploading {ple_path.name} ({ple_gb} GB) -> {repo_id} ...", flush=True)
-    api.upload_file(path_or_fileobj=str(ple_path), path_in_repo=ple_path.name, repo_id=repo_id)
-    exported.append({"file": ple_path.name, "quant": "PLE-Q8_0 (shared)", "size_gb": ple_gb})
-    ple_path.unlink(missing_ok=True)
+    if reuse_q8 and q8_path.exists():
+        print(f"[gguf] Reusing existing {q8_path.name} ({round(q8_path.stat().st_size / 1e9, 2)} GB) and uploaded PLE-Q8_0 ...", flush=True)
+        exported.append({"file": "Zen7-35B-A3B-PLE-Q8_0.gguf", "quant": "PLE-Q8_0 (shared)", "size_gb": 21.76})
+        exported.append({"file": q8_path.name, "quant": "Q8_0", "size_gb": round(q8_path.stat().st_size / 1e9, 2)})
+    else:
+        # 1. Export shared Per-Layer Embedding (PLE) GGUF once so all quants share it cleanly.
+        ple_path = gguf_dir / "Zen7-35B-A3B-PLE-Q8_0.gguf"
+        print(f"[gguf] Exporting shared PLE table -> {ple_path} ...", flush=True)
+        subprocess.run(
+            [
+                PYTHON_BIN,
+                str(CONVERT_GGUF),
+                str(bf16_dir),
+                "--outfile",
+                str(ple_path),
+                "--outtype",
+                "q8_0",
+                "--ple-only",
+            ],
+            check=True,
+            env=env,
+        )
+        ple_gb = round(ple_path.stat().st_size / 1e9, 2)
+        print(f"[gguf] Uploading {ple_path.name} ({ple_gb} GB) -> {repo_id} ...", flush=True)
+        api.upload_file(path_or_fileobj=str(ple_path), path_in_repo=ple_path.name, repo_id=repo_id)
+        exported.append({"file": ple_path.name, "quant": "PLE-Q8_0 (shared)", "size_gb": ple_gb})
+        ple_path.unlink(missing_ok=True)
 
-    # 2. Export main backbone without PLE directly to Q8_0 (~37 GB), then quantize children.
-    q8_path = gguf_dir / "Zen7-35B-A3B-Q8_0.gguf"
-    print(f"[gguf] Converting BF16 backbone (--no-ple) -> {q8_path} via --outtype q8_0 ...", flush=True)
-    subprocess.run(
-        [
-            PYTHON_BIN,
-            str(CONVERT_GGUF),
-            str(bf16_dir),
-            "--outfile",
-            str(q8_path),
-            "--outtype",
-            "q8_0",
-            "--no-ple",
-        ],
-        check=True,
-        env=env,
-    )
+        # 2. Export main backbone without PLE directly to Q8_0 (~37 GB), then quantize children.
+        print(f"[gguf] Converting BF16 backbone (--no-ple) -> {q8_path} via --outtype q8_0 ...", flush=True)
+        subprocess.run(
+            [
+                PYTHON_BIN,
+                str(CONVERT_GGUF),
+                str(bf16_dir),
+                "--outfile",
+                str(q8_path),
+                "--outtype",
+                "q8_0",
+                "--no-ple",
+            ],
+            check=True,
+            env=env,
+        )
 
-    q8_gb = round(q8_path.stat().st_size / 1e9, 2)
-    print(f"[gguf] Uploading {q8_path.name} ({q8_gb} GB) -> {repo_id} ...", flush=True)
-    api.upload_file(path_or_fileobj=str(q8_path), path_in_repo=q8_path.name, repo_id=repo_id)
-    exported.append({"file": q8_path.name, "quant": "Q8_0", "size_gb": q8_gb})
+        q8_gb = round(q8_path.stat().st_size / 1e9, 2)
+        print(f"[gguf] Uploading {q8_path.name} ({q8_gb} GB) -> {repo_id} ...", flush=True)
+        api.upload_file(path_or_fileobj=str(q8_path), path_in_repo=q8_path.name, repo_id=repo_id)
+        exported.append({"file": q8_path.name, "quant": "Q8_0", "size_gb": q8_gb})
 
     for q in quants:
         if q == "Q8_0":
             continue
         q_path = gguf_dir / f"Zen7-35B-A3B-{q}.gguf"
         print(f"[gguf] Quantizing {q8_path.name} -> {q_path.name} ...", flush=True)
-        subprocess.run([str(LLAMA_QUANTIZE), str(q8_path), str(q_path), q], check=True)
+        subprocess.run([str(LLAMA_QUANTIZE), "--allow-requantize", str(q8_path), str(q_path), q], check=True)
         gb = round(q_path.stat().st_size / 1e9, 2)
         print(f"[gguf] Uploading {q_path.name} ({gb} GB) -> {repo_id} ...", flush=True)
         api.upload_file(path_or_fileobj=str(q_path), path_in_repo=q_path.name, repo_id=repo_id)
         exported.append({"file": q_path.name, "quant": q, "size_gb": gb})
         q_path.unlink(missing_ok=True)
+
+    # Export multimodal vision projector (mmproj) in BF16 & F16 for native image/doc/video GGUF inference
+    for mm_type, mm_tag in (("bf16", "BF16"), ("f16", "F16")):
+        mm_path = gguf_dir / f"mmproj-Zen7-35B-A3B-{mm_tag}.gguf"
+        print(f"[gguf] Exporting vision mmproj ({mm_tag}) -> {mm_path.name} ...", flush=True)
+        subprocess.run(
+            [
+                PYTHON_BIN,
+                str(CONVERT_GGUF),
+                str(bf16_dir),
+                "--mmproj",
+                "--outfile",
+                str(mm_path),
+                "--outtype",
+                mm_type,
+            ],
+            check=True,
+            env=env,
+        )
+        mm_gb = round(mm_path.stat().st_size / 1e9, 2)
+        print(f"[gguf] Uploading {mm_path.name} ({mm_gb} GB) -> {repo_id} ...", flush=True)
+        api.upload_file(path_or_fileobj=str(mm_path), path_in_repo=mm_path.name, repo_id=repo_id)
+        exported.append({"file": mm_path.name, "quant": f"mmproj-{mm_tag} (vision)", "size_gb": mm_gb})
+        mm_path.unlink(missing_ok=True)
 
     # Also upload embedded loop weights for hanzo-engine native 3-pass GGUF recurrence
     loop_file = bf16_dir / "zen7_loop_weights.safetensors"
@@ -326,12 +418,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bf16-dir", default=str(BF16_DIR))
     ap.add_argument("--mlx-bits", default="4,3,2,6,8")
+    ap.add_argument("--only-mlx", default="", help="Shortcut: export/upload only these MLX bit widths and skip GGUF/BF16/discovery")
     ap.add_argument("--gguf-quants", default="Q8_0,Q6_K,Q4_K_M,Q3_K_M,Q2_K")
+    ap.add_argument("--reuse-q8", action="store_true", help="Reuse existing scratch Zen7-35B-A3B-Q8_0.gguf when resuming")
     ap.add_argument("--skip-bf16-upload", action="store_true")
     ap.add_argument("--skip-mlx", action="store_true")
     ap.add_argument("--skip-gguf", action="store_true")
     ap.add_argument("--skip-discovery", action="store_true")
     args = ap.parse_args()
+    if args.only_mlx:
+        args.mlx_bits = args.only_mlx
+        args.skip_gguf = True
+        args.skip_discovery = True
+        args.skip_bf16_upload = True
 
     api = HfApi()
     bf16_dir = Path(args.bf16_dir)
@@ -346,7 +445,7 @@ def main() -> None:
 
     if not args.skip_gguf:
         qlist = [q.strip() for q in args.gguf_quants.split(",") if q.strip()]
-        manifest["gguf"] = export_gguf_suite(api, bf16_dir, "zenlm/zen7-35b-a3b-GGUF", qlist)
+        manifest["gguf"] = export_gguf_suite(api, bf16_dir, "zenlm/zen7-35b-a3b-GGUF", qlist, reuse_q8=args.reuse_q8)
 
     if not args.skip_discovery:
         publish_cross_org_discovery(api, manifest)

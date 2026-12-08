@@ -101,8 +101,8 @@ def load_tokenized_split(
         if len(ids) > max_seq_len:
             ids = ids[:max_seq_len]
             mask = mask[:max_seq_len]
-        # Need at least 2 tokens and >= 4 supervised assistant tokens after causal shift.
-        if len(ids) < 4 or sum(mask[1:]) < 4:
+        # Need at least 2 tokens and >= 1 supervised assistant token after causal shift.
+        if len(ids) < 4 or sum(mask[1:]) < 1:
             skipped += 1
             continue
         samples.append((ids, mask, rec.get("category", "unknown")))
@@ -122,9 +122,7 @@ def build_length_buckets(
     cur: list[tuple[list[int], list[int], str]] = []
 
     def max_bs_for_len(length: int) -> int:
-        if length <= 512:
-            return 4
-        if length <= 1024:
+        if length <= 384:
             return 2
         return 1
 
@@ -233,6 +231,8 @@ def main() -> None:
     ap.add_argument("--resume-adapter", default="", help="Optional path to adapters.safetensors to resume from")
     ap.add_argument("--save-final", action="store_true", help="Save final epoch weights instead of min-val-loss epoch")
     ap.add_argument("--fuse-bits", type=int, default=8, help="AFQ bit-width for fused adapted layers (8 preserves LoRA deltas & runs natively in hanzo-engine; 0 = lossless BF16)")
+    ap.add_argument("--preserve-vision", action="store_true", help="Preserve base checkpoint vision_tower/visual tensors in a dedicated shard")
+    ap.add_argument("--loop-weights-from", default="", help="Optional existing Zen 7 model dir to copy zen7_loop_weights.safetensors & zen7_loop config from")
     ap.add_argument("--skip-fuse", action="store_true")
     args = ap.parse_args()
 
@@ -343,7 +343,7 @@ def main() -> None:
                         f"lr={cur_lr:.2e} | peak={peak_gb:.1f} GB",
                         flush=True,
                     )
-                    mx.clear_cache()
+                mx.clear_cache()
 
         ep_dt = time.perf_counter() - ep_t0
         val_res = evaluate_split(model, val_samples, pad_id)
@@ -424,18 +424,27 @@ def main() -> None:
         model.update_modules(tree_unflatten(fused_linears))
         mx.eval(model.parameters())
 
-        # Record per-module overrides in BOTH `quantization` and `quantization_config`
-        # so both `mlx_lm` and native Rust `hanzo-engine` (`AfqModule::Recipe` / `Quantized(false)`)
-        # load the fused layers with full precision while keeping all MoE layers in AFQ 3-bit!
+        # Record per-module overrides in `quantization` only (dropping duplicate `quantization_config`
+        # so both `mlx_lm` and every Rust `hanzo-engine` serde-alias build parse config.json cleanly).
         base_cfg = json.loads((Path(args.base_model) / "config.json").read_text(encoding="utf-8"))
         override_val: Any = (
             {"bits": args.fuse_bits, "group_size": 64} if args.fuse_bits > 0 else False
         )
-        for qkey in ("quantization", "quantization_config"):
-            qblock = dict(base_cfg.get(qkey) or {"group_size": 64, "bits": 3, "mode": "affine"})
-            for mod_name, _ in fused_linears:
-                qblock[mod_name] = override_val
-            base_cfg[qkey] = qblock
+        qblock = dict(base_cfg.get("quantization") or base_cfg.get("quantization_config") or {"group_size": 64, "bits": 4, "mode": "affine"})
+        for mod_name, _ in fused_linears:
+            qblock[mod_name] = override_val
+        base_cfg["quantization"] = qblock
+        base_cfg.pop("quantization_config", None)
+
+        # Preserve embedded Zen 7 loop metadata & weights if provided.
+        loop_src = Path(args.loop_weights_from) if args.loop_weights_from else None
+        if loop_src and loop_src.is_dir():
+            lcfg_path = loop_src / "config.json"
+            if lcfg_path.exists():
+                lcfg = json.loads(lcfg_path.read_text(encoding="utf-8"))
+                for k in ("zen_architecture", "zen7_loop", "zen7_release"):
+                    if k in lcfg:
+                        base_cfg[k] = lcfg[k]
 
         mlx_save(
             fused_dir,
@@ -445,14 +454,46 @@ def main() -> None:
             base_cfg,
             donate_model=True,
         )
-        # Ensure chat_template.jinja & generation_config.json are preserved verbatim from base,
-        # and write our exact mixed-precision config.json (with lossless BF16 overrides for fused layers).
         base_path = Path(args.base_model)
-        for fname in ("chat_template.jinja", "generation_config.json", "tokenizer_config.json"):
+        for fname in ("chat_template.jinja", "generation_config.json", "tokenizer_config.json", "preprocessor_config.json", "video_preprocessor_config.json"):
             src = base_path / fname
             dst = fused_dir / fname
             if src.exists() and not dst.exists():
                 shutil.copy2(src, dst)
+        if loop_src and loop_src.is_dir():
+            for fname in ("zen7_loop_weights.safetensors", "chat_template.jinja"):
+                src = loop_src / fname
+                dst = fused_dir / fname
+                if src.exists() and not dst.exists():
+                    shutil.copy2(src, dst)
+
+        # Preserve untouched base vision tensors (`model.vision_tower.*` / `model.visual.*`) if requested.
+        if args.preserve_vision:
+            base_idx_path = base_path / "model.safetensors.index.json"
+            fused_idx_path = fused_dir / "model.safetensors.index.json"
+            if base_idx_path.exists() and fused_idx_path.exists():
+                base_idx = json.loads(base_idx_path.read_text(encoding="utf-8"))
+                vis_by_shard: dict[str, list[str]] = {}
+                for k, sf in base_idx.get("weight_map", {}).items():
+                    if k.startswith(("model.vision_tower.", "model.visual.", "vision_tower.", "visual.")):
+                        vis_by_shard.setdefault(sf, []).append(k)
+                if vis_by_shard:
+                    vis_tensors: dict[str, mx.array] = {}
+                    for sf, keys in vis_by_shard.items():
+                        loaded = mx.load(str(base_path / sf))
+                        for k in keys:
+                            vis_tensors[k] = loaded[k]
+                        del loaded
+                    vis_shard_name = "model-vision.safetensors"
+                    mx.save_safetensors(str(fused_dir / vis_shard_name), vis_tensors)
+                    fused_idx = json.loads(fused_idx_path.read_text(encoding="utf-8"))
+                    for k in vis_tensors:
+                        fused_idx["weight_map"][k] = vis_shard_name
+                    fused_idx_path.write_text(json.dumps(fused_idx, indent=2) + "\n")
+                    print(f"[zen7-id] Preserved {len(vis_tensors)} vision tensors -> {vis_shard_name}", flush=True)
+                    del vis_tensors
+                    mx.clear_cache()
+
         (fused_dir / "config.json").write_text(json.dumps(base_cfg, indent=4) + "\n")
         fuse_dt = time.perf_counter() - t_fuse
         manifest = {

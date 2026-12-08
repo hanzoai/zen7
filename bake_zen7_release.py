@@ -256,9 +256,16 @@ def bake_bf16_inplace(
             "delta_rms_match": lcfg.get("delta_rms_match", True),
             "pass_bias_shape": lcfg.get("pass_bias_shape", [2, 16, 256]),
         }
+    cfg["zen_architecture"] = "zen7_loop_moe"
     cfg["zen7_release"] = {
         "model_name": "Zen 7 (35B-A3B)",
-        "creator": "Hanzo AI & Zoo Labs Foundation (Zen LM)",
+        "architecture": "Zen7ForConditionalGeneration",
+        "compatible_architecture": "Qwen4MoeForConditionalGeneration",
+        "checkpoint_version": "v20261208",
+        "knowledge_date": "2026-12-08",
+        "mtp_revision": "e45bb9529",
+        "vision_preserved": True,
+        "creator": "Hanzo AI, Inc. & Zoo Labs Foundation Inc. (Zen LM)",
         "baked_weights": True,
         "external_adapters_required": False,
         "lora_layers_baked": lora_baked,
@@ -291,6 +298,8 @@ def main() -> None:
     ap.add_argument("--refusal-probe-model", default=DEFAULT_LOCAL_3BIT)
     ap.add_argument("--adapter-path", default=DEFAULT_ADAPTER_PATH)
     ap.add_argument("--adapter-cfg", default=DEFAULT_ADAPTER_CFG)
+    ap.add_argument("--unbake-adapter-path", default="")
+    ap.add_argument("--unbake-adapter-cfg", default="")
     ap.add_argument("--loop-dir", default=DEFAULT_LOOP_DIR)
     ap.add_argument("--abliteration-alpha", type=float, default=0.25)
     ap.add_argument("--skip-abliteration", action="store_true")
@@ -303,7 +312,21 @@ def main() -> None:
         r_npy = Path("/Users/a/work/hanzo/hanzoai/zen7/zen7_calibrated_refusal_dir.npy")
         r_vec = compute_calibrated_refusal_direction(args.refusal_probe_model, r_npy)
 
-    deltas = load_lora_deltas(Path(args.adapter_path), Path(args.adapter_cfg))
+    deltas: dict[str, mx.array] = {}
+    if args.adapter_path:
+        cfg_path = (
+            Path(args.adapter_cfg)
+            if args.adapter_cfg and args.adapter_cfg != DEFAULT_ADAPTER_CFG
+            else Path(args.adapter_path).parent / "adapter_config.json"
+        )
+        deltas = load_lora_deltas(Path(args.adapter_path), cfg_path)
+    if args.unbake_adapter_path:
+        old_cfg = Path(args.unbake_adapter_cfg) if args.unbake_adapter_cfg else Path(args.unbake_adapter_path).parent / "adapter_config.json"
+        old_deltas = load_lora_deltas(Path(args.unbake_adapter_path), old_cfg)
+        for k, old_d in old_deltas.items():
+            deltas[k] = (deltas[k] - old_d) if k in deltas else (-old_d)
+            mx.eval(deltas[k])
+        print(f"[bake] Computed net delta (new - old) across {len(deltas)} tensors", flush=True)
     bake_bf16_inplace(
         bf16_dir=bf16_dir,
         deltas=deltas,
