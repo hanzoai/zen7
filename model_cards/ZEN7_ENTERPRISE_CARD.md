@@ -20,6 +20,9 @@ tags:
 
 # Zen 7 Enterprise (`zenlm/zen7-35b-a3b-enterprise`)
 
+> **Release status: HOLD — research preview, not the official Zen 7 release.** The intended architecture is MoDE (Mixture of Diverse Experts), a Qwen4-derived architecture designed for programmable Neural Memory and composable intelligence. Existing checkpoints are experimental controls; they do not establish full MoDE functionality, foundation non-regression, native compatibility, or production readiness. Every model and format requires an immutable checkpoint, independently verified model-quality and runtime receipts, and release approval. Kernel throughput is not model-quality evidence. Any historical results below apply only to the identified research checkpoint and evaluation subset. Training, export and deployment workflows are not guaranteed available.
+
+
 > **ACCESS CLASSIFICATION: PRIVATE — ENTERPRISE DISTRIBUTION ONLY**
 > This repository is strictly private and access-controlled. Private organizational artifacts, internal service knowledge, and customer data are never merged back into public Apache 2.0 Zen 7 releases.
 
@@ -60,7 +63,7 @@ Zen 7 Enterprise must clear the same independent open-benchmark retention gates 
 |---|---:|---:|---:|---|---:|---|
 | **35B-A3B Base (Reference)** | `95.0%` (`38/40`) | `95.0%` (`38/40`) | `81.7%` (`49/60`) | Baseline | — | Verified (`open_bench_report_v2.json`) |
 | **Zen 7 Retention Milestone (v3)** | `87.5%` (`35/40`) | **`95.0%`** (`38/40`) | **`90.0%`** (`54/60`, **`+8.3`**) | Public baseline | **`0` leaks** | Verified (`open_bench_report_v3_deep.json`) |
-| **Zen 7 Enterprise (Private Release)** | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` | `Pending live gate` |
+| **Zen 7 Enterprise (Private Release)** | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` | `HOLD — independent gate unresolved` |
 
 ---
 
