@@ -1,5 +1,6 @@
 ---
 license: apache-2.0
+base_model: Qwen/Qwen4-35B-A3B
 pipeline_tag: image-text-to-text
 library_name: transformers
 language:
@@ -43,6 +44,29 @@ Built as a **Mixture of Diverse Experts (MoDE)** architectural extension on top 
 | **Ecosystem Scope** | Public Hanzo, Lux, and Zoo open-source ecosystems only (`0` private internal repository paths) |
 
 ---
+
+## Run Zen 7 locally
+
+```bash
+npm i -g hanzo
+hanzo model run zen7
+```
+
+Downloads the right weights for your machine, then serves a private OpenAI-compatible `/v1` endpoint. No account, no cloud egress. Full guide: <https://docs.hanzo.ai/docs/services/engine/zen7>
+
+| Machine | `zen7` downloads | Disk |
+|---|---|---:|
+| Apple Silicon | MLX 4-bit | 31.5 GB |
+| Linux, Windows, Intel Mac | GGUF Q4_K_M + shared PLE shard | 43.7 GB |
+
+Pick another quant with `zen7:<variant>`: `mlx-{2,3,4,6,8}bit` (17.7 / 24.6 / 31.5 / 45.2 / 59.1 GB; the 2-bit build was incoherent in our test, use 4-bit or higher) or `gguf-{q2_k,q3_k_m,q4_k_m,q6_k,q8_0}` (35.2 / 39.2 / 43.7 / 51.3 / 60.0 GB, each including the 21.8 GB PLE shard). Budget memory at roughly the download size plus context cache.
+
+Weights, all Apache 2.0 (base model Qwen4-35B-A3B is also Apache 2.0):
+[BF16 safetensors, 113.7 GB](https://huggingface.co/zenlm/zen7-35b-a3b) ·
+[GGUF Q2_K to Q8_0](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) ·
+MLX [2](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) / [3](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) / [4](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) / [6](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) / [8](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit)-bit
+
+Direct engine: `hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit`. One-click: [Hanzo Desktop](https://hanzo.app).
 
 ## Key Capabilities
 
