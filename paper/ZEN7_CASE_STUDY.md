@@ -15,7 +15,7 @@ Modern developer platforms and enterprise engineering teams face a recurring ope
 
 Across Hanzo AI's own developer and enterprise stack — spanning **[Hanzo Desktop](https://hanzo.app)**, **[`hanzo-engine`](https://github.com/hanzoai/engine)**, the native Rust **Hanzo CLI & 5 official SDKs**, the **19-tool HIP-0300 MCP surface**, **OpenCyber (`hanzoai/cyber`)**, and **`/v1/research`** — **Zen 7 (35B-A3B MoDE)** is architected to solve this gap without compromising general intelligence or data isolation.
 
-Built on a three-component **Qwen4 35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` n-gram embedding table + Dec 7 `2B` MTP module) with all **333 multimodal vision tensors** intact, Zen 7 unifies six production pillars:
+Built on a three-component **35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` n-gram embedding table + Dec 7 `2B` MTP module) with all **333 multimodal vision tensors** intact, Zen 7 unifies six production pillars:
 1. **1-Click Local Private AI** inside Hanzo Desktop and `hanzo-engine`.
 2. **Native Hanzo CLI, SDK & 19-Tool HIP-0300 MCP Workflows** paired with live local AST retrieval.
 3. **Multi-Teacher Agentic Coding Specialization** (**Zen 7 Coder**).
@@ -42,7 +42,7 @@ Built on a three-component **Qwen4 35B-A3B** foundation (`35B-A3B` sparse MoE ba
 
 - **Zen 1 – Zen 6:** Earlier open-weight generations.
 - **Zen 7 ([hanzo.ai/zen7](https://hanzo.ai/zen7)):** Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope).
-- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Qwen4).
+- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Zen 7).
 - **Mugen ([hanzo.ai/mugen](https://hanzo.ai/mugen) — Proprietary Zen 8 Enterprise):** Adaptive intelligence runtime across 6 timescales.
 - **Satori ([hanzo.ai/satori](https://hanzo.ai/satori) — Adaptive Reasoning):** Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning.
 
@@ -52,7 +52,7 @@ Built on a three-component **Qwen4 35B-A3B** foundation (`35B-A3B` sparse MoE ba
 
 Hanzo Desktop ([hanzo.app](https://hanzo.app)) turns open-weight frontier inference into a one-click desktop experience:
 - **Zero-Config Offline Privacy:** Users open **Models**, click **Download** on Zen 7 open weights, and select **Continue without login** for 100% offline chat, document analysis, multimodal screenshot inspection, and coding with zero cloud telemetry.
-- **Native OpenAI-Compatible Serving (`hanzo-engine`):** Runs native Metal, CUDA, and CPU backends (`hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900`), ready to leverage the Dec 7 **2B MTP** weights, **DFlash** block-parallel decoding, and **AMD Qwen4 fused kernels** as native runtime support qualifies.
+- **Native OpenAI-Compatible Serving (`hanzo-engine`):** Runs native Metal, CUDA, and CPU backends (`hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900`), ready to leverage the Dec 7 **2B MTP** weights, **DFlash** block-parallel decoding, and **AMD Zen 7 fused kernels** as native runtime support qualifies.
 
 ### Verified Local Hardware Throughput (Apple M4 Max Metal)
 
@@ -117,7 +117,7 @@ Enterprise customers require models that deeply understand proprietary microserv
 - **One-Way Public-to-Private Lineage:** **Zen 7 Enterprise** branches strictly downstream from verified Public `zenlm/zen7-35b-a3b`. Automated screening enforces `0` private repository paths in all public Apache 2.0 weights.
 - **Runtime Composition via Neural Memory:** Organizational knowledge is mounted in permission-scoped **Neural Memory** banks at inference time with hard pre-lookup namespace filtering (`0` unauthorized cross-tenant reads) and bit-exact disabled parity.
 - **Transactional Neural Patch Operations:** Teams apply incremental updates, revoke deprecated policies, or execute atomic rollbacks via versioned **Neural Patches** without duplicating or retraining the 35B foundation.
-- **Disciplined Recurrence:** Respecting the Dec 7 controlled-retest caveat on Looped Qwen4, multi-hop cross-bank queries use trained pass-conditioned MoDE routing rather than naive zero-shot test-time looping.
+- **Disciplined Recurrence:** Respecting the Dec 7 controlled-retest caveat on Looped Zen 7, multi-hop cross-bank queries use trained pass-conditioned MoDE routing rather than naive zero-shot test-time looping.
 
 ---
 
@@ -139,7 +139,7 @@ Hanzo treats model releases as falsifiable engineering milestones rather than ma
 | **MoDE Inference Latency Overhead** | `≤ 5%` steady-state overhead in `hanzo-engine` |
 | **Ternary Compression Fidelity (Zen 7 Mini)** | Within `≤ 1.0 pp` of FP32 teacher |
 | **Native Runtime Parity** | Qualified across `hanzo-engine` Metal, CUDA, and CPU backends |
-| **Agentic Coding Quality (Zen 7 Coder)** | Approaching or exceeding **Qwen4-Max** at 35B-A3B local scale |
+| **Agentic Coding Quality (Zen 7 Coder)** | Approaching or exceeding the strongest published agentic-coding baselines at 35B-A3B local scale |
 | **Zero-Leakage & Tenant Isolation** | `0` private repository leaks; `0` unauthorized namespace reads |
 
 ---

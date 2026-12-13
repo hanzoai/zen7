@@ -1,4 +1,4 @@
-# Zen 7 — Native Rust MoDE, Neural Memory & Per-Expert Adaptation on Qwen4-35B-A3B
+# Zen 7 — Native Rust MoDE, Neural Memory & Per-Expert Adaptation on the 35B-A3B Architecture
 
 ## Native Execution Stack: Rust All the Way Down
 
@@ -33,8 +33,8 @@ Zen 7 has **zero Python MLX runtime dependencies** across serving, inference tes
 | Retired / Archived Python File | Retired Role | Canonical Native Rust Replacement |
 |---|---|---|
 | `zen7_adaptive.py`, `zen7_ternary.py`, `enso_router.py`, `zen7_align.py`, `dataset_zen7.py`, `dataset_zen7_identity.py`, `eval_zen7_identity.py`, `run_zen7_factorial_loop.py`, `test_zen7_unified.py`, `tests/test_no_python_mlx.py` | All root & test Python scripts (retired) | `crates/zen7-core/` (`cargo test --workspace`) + `test_zero_python_ml_runtime` |
-| `_archive/zen7_qwen4.py` | Python MLX Qwen4 recurrent serving runtime | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
-| `_archive/test_zen7_qwen4.py` | Python MLX unit tests | `hanzo-engine` & `hanzo-ml` Rust test suite (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
+| `_archive/zen7_runtime.py` | Python MLX Zen 7 recurrent serving runtime | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
+| `_archive/test_zen7_runtime.py` | Python MLX unit tests | `hanzo-engine` & `hanzo-ml` Rust test suite (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
 | `_archive/eval_zen7_validation.py` | Python MLX 4-arm inference harness | Native Rust evaluation harness against `hanzo-engine` (`/v1/chat/completions`) |
 | `_archive/train_zen7_pass_bias.py` | Python MLX `pass_bias` trainer | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
 | `_archive/train_zen7_identity.py` | Python MLX LoRA trainer & AFQ fuser | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |

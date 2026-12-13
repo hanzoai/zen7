@@ -156,14 +156,14 @@ pub fn default_arms_a_through_h(model_override: Option<&str>) -> Vec<ArmSpec> {
     vec![
         ArmSpec {
             arm_id: ArmId::A,
-            label: "stock_qwen4_bf16_t1".to_string(),
-            backbone: "Qwen4-35B-A3B".to_string(),
+            label: "stock_base_bf16_t1".to_string(),
+            backbone: "35B-A3B".to_string(),
             ple_mode: PleMode::Original,
             overlay_enabled: false,
             loop_passes: 1,
             precision: Precision::Bf16,
-            model_id: model("qwen4-35b-a3b-bf16"),
-            description: "Unmodified stock Qwen4-35B-A3B BF16 baseline (Original PLE, no overlay, 1-pass).".to_string(),
+            model_id: model("base-35b-a3b-bf16"),
+            description: "Unmodified stock base 35B-A3B BF16 baseline (Original PLE, no overlay, 1-pass).".to_string(),
         },
         ArmSpec {
             arm_id: ArmId::B,
@@ -247,11 +247,11 @@ pub fn default_arms_a_through_h(model_override: Option<&str>) -> Vec<ArmSpec> {
 
 /// Canonical 6-arm Identity-Repair Experimental Preset isolating the identity add-on
 /// contamination root cause (given the 138 pretrained N-gram/PLE tensors are byte-identical
-/// to base Qwen4).
+/// to the base).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IdentityRepairArm {
-    Qwen4Bf16,
+    BaseBf16,
     Zen7Bf16IdentityRemoved,
     Zen7Bf16IdentityOriginal,
     Zen7Bf16IdentityCorrected,
@@ -261,7 +261,7 @@ pub enum IdentityRepairArm {
 
 impl IdentityRepairArm {
     pub const ALL: [IdentityRepairArm; 6] = [
-        IdentityRepairArm::Qwen4Bf16,
+        IdentityRepairArm::BaseBf16,
         IdentityRepairArm::Zen7Bf16IdentityRemoved,
         IdentityRepairArm::Zen7Bf16IdentityOriginal,
         IdentityRepairArm::Zen7Bf16IdentityCorrected,
@@ -271,7 +271,7 @@ impl IdentityRepairArm {
 
     pub fn canonical_name(self) -> &'static str {
         match self {
-            IdentityRepairArm::Qwen4Bf16 => "qwen4_bf16",
+            IdentityRepairArm::BaseBf16 => "base_bf16",
             IdentityRepairArm::Zen7Bf16IdentityRemoved => "zen7_bf16_identity_removed",
             IdentityRepairArm::Zen7Bf16IdentityOriginal => "zen7_bf16_identity_original",
             IdentityRepairArm::Zen7Bf16IdentityCorrected => "zen7_bf16_identity_corrected",
@@ -291,7 +291,7 @@ pub struct IdentityRepairPreset {
 
 impl IdentityRepairPreset {
     /// Construct the 6 canonical Identity-Repair experimental arms:
-    /// 1. `qwen4_bf16` (immutable reference)
+    /// 1. `base_bf16` (immutable reference)
     /// 2. `zen7_bf16_identity_removed` (measure retained intelligence)
     /// 3. `zen7_bf16_identity_original` (reproduce contamination)
     /// 4. `zen7_bf16_identity_corrected` (verify localized repair)
@@ -307,14 +307,14 @@ impl IdentityRepairPreset {
             arms: vec![
                 ArmSpec {
                     arm_id: ArmId::A,
-                    label: IdentityRepairArm::Qwen4Bf16.canonical_name().to_string(),
-                    backbone: "Qwen4-35B-A3B".to_string(),
+                    label: IdentityRepairArm::BaseBf16.canonical_name().to_string(),
+                    backbone: "35B-A3B".to_string(),
                     ple_mode: PleMode::Original,
                     overlay_enabled: false,
                     loop_passes: 1,
                     precision: Precision::Bf16,
-                    model_id: model("qwen4_bf16"),
-                    description: "Immutable reference: stock Qwen4-35B-A3B BF16 with original 138 pretrained N-gram/PLE tensors.".to_string(),
+                    model_id: model("base_bf16"),
+                    description: "Immutable reference: stock base 35B-A3B BF16 with original 138 pretrained N-gram/PLE tensors.".to_string(),
                 },
                 ArmSpec {
                     arm_id: ArmId::B,
@@ -327,7 +327,7 @@ impl IdentityRepairPreset {
                     loop_passes: 1,
                     precision: Precision::Bf16,
                     model_id: model("zen7_bf16_identity_removed"),
-                    description: "Measure retained intelligence: Zen7 BF16 with identity add-on removed (138 pretrained PLE tensors byte-identical to Qwen4).".to_string(),
+                    description: "Measure retained intelligence: Zen7 BF16 with identity add-on removed (138 pretrained PLE tensors byte-identical to the base).".to_string(),
                 },
                 ArmSpec {
                     arm_id: ArmId::C,
@@ -391,7 +391,7 @@ impl IdentityRepairPreset {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum IdentityStrengthArm {
-    Qwen4Clean,
+    BaseClean,
     Identity0Pct,
     Identity25Pct,
     Identity50Pct,
@@ -402,7 +402,7 @@ pub enum IdentityStrengthArm {
 
 impl IdentityStrengthArm {
     pub const ALL: [IdentityStrengthArm; 7] = [
-        IdentityStrengthArm::Qwen4Clean,
+        IdentityStrengthArm::BaseClean,
         IdentityStrengthArm::Identity0Pct,
         IdentityStrengthArm::Identity25Pct,
         IdentityStrengthArm::Identity50Pct,
@@ -413,7 +413,7 @@ impl IdentityStrengthArm {
 
     pub fn canonical_name(self) -> &'static str {
         match self {
-            IdentityStrengthArm::Qwen4Clean => "qwen4_clean",
+            IdentityStrengthArm::BaseClean => "base_clean",
             IdentityStrengthArm::Identity0Pct => "identity_0pct",
             IdentityStrengthArm::Identity25Pct => "identity_25pct",
             IdentityStrengthArm::Identity50Pct => "identity_50pct",
@@ -424,7 +424,7 @@ impl IdentityStrengthArm {
     }
 }
 
-/// Built-in 7-arm `IdentityStrengthSweep` preset (`qwen4_clean`, `identity_0pct`,
+/// Built-in 7-arm `IdentityStrengthSweep` preset (`base_clean`, `identity_0pct`,
 /// `identity_25pct`, `identity_50pct`, `identity_75pct`, `identity_100pct`,
 /// `clean_plus_system_prompt`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -443,14 +443,14 @@ impl IdentityStrengthSweep {
             arms: vec![
                 ArmSpec {
                     arm_id: ArmId::A,
-                    label: IdentityStrengthArm::Qwen4Clean.canonical_name().to_string(),
-                    backbone: "Qwen4-35B-A3B".to_string(),
+                    label: IdentityStrengthArm::BaseClean.canonical_name().to_string(),
+                    backbone: "35B-A3B".to_string(),
                     ple_mode: PleMode::Original,
                     overlay_enabled: false,
                     loop_passes: 1,
                     precision: Precision::Bf16,
-                    model_id: model("qwen4_clean"),
-                    description: "Clean immutable Qwen4-35B-A3B reference without identity add-on or system prompt.".to_string(),
+                    model_id: model("base_clean"),
+                    description: "Clean immutable base 35B-A3B reference without identity add-on or system prompt.".to_string(),
                 },
                 ArmSpec {
                     arm_id: ArmId::B,
@@ -512,7 +512,7 @@ impl IdentityStrengthSweep {
                     label: IdentityStrengthArm::CleanPlusSystemPrompt
                         .canonical_name()
                         .to_string(),
-                    backbone: "Qwen4-35B-A3B".to_string(),
+                    backbone: "35B-A3B".to_string(),
                     ple_mode: PleMode::Original,
                     overlay_enabled: false,
                     loop_passes: 1,
@@ -1165,7 +1165,7 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "qwen4_bf16",
+                "base_bf16",
                 "zen7_bf16_identity_removed",
                 "zen7_bf16_identity_original",
                 "zen7_bf16_identity_corrected",
@@ -1192,7 +1192,7 @@ mod tests {
         assert_eq!(
             labels,
             vec![
-                "qwen4_clean",
+                "base_clean",
                 "identity_0pct",
                 "identity_25pct",
                 "identity_50pct",

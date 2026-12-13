@@ -2,7 +2,7 @@
 
 **Zen 7** is the flagship open-weight frontier model family from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)).
 
-Built on a three-component **Qwen4 35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` Per-Layer N-Gram Embedding table + Dec 7 `2B` Multi-Token Prediction module) and extended with **MoDE (Mixture of Diverse Experts)**, **Neural Memory**, **Neural Patches**, and **Kai / Nio** deterministic policy separation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required**:
+Built on a three-component **35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` Per-Layer N-Gram Embedding table + Dec 7 `2B` Multi-Token Prediction module) and extended with **MoDE (Mixture of Diverse Experts)**, **Neural Memory**, **Neural Patches**, and **Kai / Nio** deterministic policy separation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required**:
 
 - **Architecture (MoDE — Mixture of Diverse Experts):** `35B` total / `~3B` active sparse MoDE (`256` routed experts, top-8 routing + dense shared expert), `40` hybrid Gated DeltaNet + sparse-attention layers on a 4-stream Hyper-Connection highway, `20B` frozen n-gram table, `2B` MTP module, and all **333 vision tensors** preserved intact (`pipeline_tag: image-text-to-text`).
 - **Rust All the Way Down:** Native Rust execution across the entire lifecycle — **`hanzo-engine`** (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), **`hanzo-ml`**, **`hanzo-quant`**, **Kernel DSL**, **`EngramEdit` / `MoDE`**, a single **shared canonical `Q8_0` PLE n-gram table** (`/data/models/ple/ple-c7311d67….gguf`), and **per-expert BF16-sourced adapters** ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an **optional checkpoint interchange format** loaded natively by `hanzo-engine` on Metal — zero Python MLX runtime dependencies.
@@ -30,7 +30,7 @@ Downloads the right weights for your machine, then serves a private OpenAI-compa
 
 Pick another quant with `zen7:<variant>`: `mlx-{2,3,4,6,8}bit` (17.7 / 24.6 / 31.5 / 45.2 / 59.1 GB; the 2-bit build was incoherent in our test, use 4-bit or higher) or `gguf-{q2_k,q3_k_m,q4_k_m,q6_k,q8_0}` (35.2 / 39.2 / 43.7 / 51.3 / 60.0 GB, each including the 21.8 GB PLE shard). Budget memory at roughly the download size plus context cache.
 
-Weights, all Apache 2.0 (base model Qwen4-35B-A3B is also Apache 2.0):
+Weights, all Apache 2.0 (see NOTICE for the base architecture):
 [BF16 safetensors, 113.7 GB](https://huggingface.co/zenlm/zen7-35b-a3b) ·
 [GGUF Q2_K to Q8_0](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) ·
 MLX [2](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) / [3](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) / [4](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) / [6](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) / [8](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit)-bit
@@ -58,7 +58,7 @@ Direct engine: `hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit`. One-click: [
 |---|---|---|
 | **Zen 1 – Zen 6** | Earlier open-weight Zen LM generations across dense, MoE, coding, and multimodal baselines | Open Weights ([Zen LM](https://huggingface.co/zenlm)) |
 | **Zen 7 *(Current Flagship)*** | Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope) | [hanzo.ai/zen7](https://hanzo.ai/zen7) · Apache 2.0 & Private Alpha |
-| **Zen 8 *(Early Research Access)*** | Next-generation open architecture — native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal (Text/Code/Image/Video/Audio/3D/Tables/Graphs), symbolic logic & exact solvers, energy-based reasoning (not restricted to Qwen4) | [hanzo.ai/zen8](https://hanzo.ai/zen8) · Early Research Access |
+| **Zen 8 *(Early Research Access)*** | Next-generation open architecture — native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal (Text/Code/Image/Video/Audio/3D/Tables/Graphs), symbolic logic & exact solvers, energy-based reasoning (not restricted to Zen 7) | [hanzo.ai/zen8](https://hanzo.ai/zen8) · Early Research Access |
 | **Mugen *(Proprietary Zen 8 Enterprise)*** | Adaptive intelligence runtime across 6 timescales | [hanzo.ai/mugen](https://hanzo.ai/mugen) · Research Access |
 | **Satori *(Adaptive Reasoning)*** | Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning | [hanzo.ai/satori](https://hanzo.ai/satori) · Research Access |
 
@@ -75,7 +75,7 @@ Interim development and research evaluations remain private while training and q
 - **General Intelligence Regression:** `≤ 1.0 pp` on HumanEval, GSM8K, and MMLU *(target)*
 - **MoDE Inference Latency Overhead:** `≤ 5%` steady-state overhead in `hanzo-engine` *(target)*
 - **Ternary Compression Fidelity (Zen 7 Mini):** Within `≤ 1.0 pp` of FP32 teacher *(target)*
-- **Agentic Coding Quality (Zen 7 Coder):** Approaching or exceeding **Qwen4-Max** *(target)*
+- **Agentic Coding Quality (Zen 7 Coder):** Approaching or exceeding the strongest published agentic-coding baselines *(target)*
 - **Native Runtime Parity & Zero Leakage:** Qualified across `hanzo-engine` Metal/CUDA/CPU with `0` private repo leaks *(target)*
 
 ### Verified Apple M4 Max Metal Throughput
@@ -130,7 +130,7 @@ cargo test --workspace
 # Run Clippy static checks across all targets (0 warnings)
 cargo clippy --workspace --all-targets -- -D warnings
 
-# Inspect Qwen4-35B-A3B 1.75 bpp ternary footprint, mixed-precision policy, and Enso routing via CLI
+# Inspect 35B-A3B 1.75 bpp ternary footprint, mixed-precision policy, and Enso routing via CLI
 cargo run -p zen7-core -- footprint
 cargo run -p zen7-core -- policy model.layers.12.mlp.experts.42.gate_proj.weight mini
 cargo run -p zen7-core -- route coding 16384
@@ -153,8 +153,8 @@ cargo run -p zen7-core -- route coding 16384
 |---|---|
 | `zen7_adaptive.py`, `zen7_ternary.py`, `enso_router.py`, `zen7_align.py`, `dataset_zen7.py`, `dataset_zen7_identity.py`, `test_zen7_unified.py`, `tests/test_no_python_mlx.py` | `crates/zen7-core/` (`cargo test --workspace`) + `test_zero_python_ml_runtime` |
 | `eval_zen7_identity.py`, `run_zen7_factorial_loop.py` | Native Rust qualification & benchmark crates (`cargo test --workspace`) + `hanzo-engine` |
-| `_archive/zen7_qwen4.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
-| `_archive/test_zen7_qwen4.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
+| `_archive/zen7_runtime.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
+| `_archive/test_zen7_runtime.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
 | `_archive/eval_zen7_validation.py` | Native Rust evaluation harness against `hanzo-engine` (`/v1/chat/completions`) |
 | `_archive/train_zen7_pass_bias.py` | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
 | `_archive/train_zen7_identity.py` | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |

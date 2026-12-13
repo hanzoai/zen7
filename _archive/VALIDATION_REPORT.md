@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-1. **Exact Implementation & Verification (`zen7_qwen4.py`, `test_zen7_qwen4.py`):**
+1. **Exact Implementation & Verification (`zen7_runtime.py`, `test_zen7_runtime.py`):**
    - Implemented the full Open-Channel v4 recurrence contract (`HCWorkspaceEntry` with `s_hat_mode="rms_match"`, `delta_rms_match=True`, `[ns, na]` concat, zero-centered `(1 + w)` grouped RMSNorm; 4 QSA boundary `HCCrossPassMixer`s at `L15, 19, 23, 27` with `mixer_source="core_exit"`), **Zen 7 Pass-Specific Expert Routing Bias** (`pass_bias` shape `[2, 16, 256]` = **8,192 float32 params**), independent per-pass KV/QSA/GDN caches for Core `L12..27`, and optional LoopCD (`logits` & `hidden`).
    - All unit tests pass on Metal GPU: `T=1` bit-identical to Stock (`max_abs_diff == 0.0`), zero-adapter `T=1`/`T=3` bit-identical (`0.0`), strict **54/54** (`default_t3`) and **35/35** (`default_t2`) tensor loading (`0` missing, `0` unused), cached decode vs full-sequence prefill parity (`100%` argmax match across all 5 modes), and verified Metal GPU gradient flow (`peak_mem = 24.97 GB`).
 2. **Held-Out Validation NLL & Expert Specialization (8,192 Params):**
@@ -27,7 +27,7 @@
 
 ---
 
-## 1. Unit Test Verification (`test_zen7_qwen4.py`)
+## 1. Unit Test Verification (`test_zen7_runtime.py`)
 
 | Verification Check | Result | Measured Value |
 |---|---|---|
@@ -182,8 +182,8 @@ Mean Top-8 Jaccard Similarity dropped from `0.9057` (`P1â†’2`) / `0.9266` (`P2â†
 | File | Description |
 |---|---|
 | `/Users/a/work/hanzo/hanzoai/zen7/LLM.md` (+ `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` symlinks) | Canonical repository documentation & AI instructions |
-| `/Users/a/work/hanzo/hanzoai/zen7/zen7_qwen4.py` | Modular MLX Metal implementation (Open-Channel v4 + Zen 7 `pass_bias` + per-pass KV/GDN cache + LoopCD) |
-| `/Users/a/work/hanzo/hanzoai/zen7/test_zen7_qwen4.py` | Unit tests (all 11 invariants passing) |
+| `/Users/a/work/hanzo/hanzoai/zen7/zen7_runtime.py` | Modular MLX Metal implementation (Open-Channel v4 + Zen 7 `pass_bias` + per-pass KV/GDN cache + LoopCD) |
+| `/Users/a/work/hanzo/hanzoai/zen7/test_zen7_runtime.py` | Unit tests (all 11 invariants passing) |
 | `/Users/a/work/hanzo/hanzoai/zen7/dataset_zen7.py` | Verified zero-leakage 36 Train / 16 Val / 20 Eval benchmark suite |
 | `/Users/a/work/hanzo/hanzoai/zen7/train_zen7_pass_bias.py` | Metal GPU trainer (`nn.value_and_grad` + AdamW) + standalone ablation + exporter |
 | `/Users/a/work/hanzo/hanzoai/zen7/eval_zen7_validation.py` | Independent 4-arm paired validation benchmark |
