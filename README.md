@@ -119,15 +119,43 @@ hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
 
 ---
 
-## Native Rust Stack & Retired Python MLX Migration
+## Native Pure-Rust Workspace & Retired Python Runtime
 
-Zen 7 runs **Rust all the way down** across serving (`hanzo-engine` on Metal / CUDA on NVIDIA DGX/RTX / ROCm on AMD EVO), training & per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$ in `hanzo-ml`), quantization (`hanzo-quant`), Kernel DSL, and programmable memory (`EngramEdit` / `MoDE` over the shared canonical `Q8_0` PLE table `/data/models/ple/ple-c7311d67….gguf`). Legacy Python MLX scripts have been retired to `_archive/` and guarded by `tests/test_no_python_mlx.py`:
+Zen 7 runs **100% pure Rust all the way down** with **zero Python runtime dependencies** across serving (`hanzo-engine` on Metal / CUDA / ROCm), training & per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$ in `hanzo-ml`), quantization (`hanzo-quant`), Kernel DSL, programmable memory (`EngramEdit` / `MoDE` over the shared canonical `Q8_0` PLE table `/data/models/ple/ple-c7311d67….gguf`), and this repository's native Rust Cargo workspace (`crates/zen7-core/`).
 
-| Archived Python / MLX Script | Canonical Native Rust Replacement |
+```bash
+# Run all pure-Rust unit, integration, and zero-Python regression guard tests
+cargo test --workspace
+
+# Run Clippy static checks across all targets (0 warnings)
+cargo clippy --workspace --all-targets -- -D warnings
+
+# Inspect Qwen4-35B-A3B 1.75 bpp ternary footprint, mixed-precision policy, and Enso routing via CLI
+cargo run -p zen7-core -- footprint
+cargo run -p zen7-core -- policy model.layers.12.mlp.experts.42.gate_proj.weight mini
+cargo run -p zen7-core -- route coding 16384
+```
+
+### Pure-Rust Crate Architecture (`crates/zen7-core/`)
+
+| Module | Replaces | Responsibility |
+|---|---|---|
+| `crates/zen7-core/src/adaptive.rs` | `zen7_adaptive.py` | Phase VI §21 hidden-state confidence probes (`p_correct`, `p_pass_improves`, `p_budget_exhaustion`, `p_needs_tool_or_kb`), Platt/temperature calibration, cost-benefit extra-pass policy (`should_run_extra_pass`), and Q4 delta KV compression |
+| `crates/zen7-core/src/ternary.rs` | `zen7_ternary.py` | Phase VII §22–§24 **1.75 bpp** base-3 trit packing (`pack_trits_128` / `unpack_trits_128`: 26B trits + 2B FP16 scale per 128 weights), orthogonal `fwht_128`, sensitivity-aware mixed-precision policy table, and $W_{\text{eff}} = Q(W) + UV^T + S + \Delta W_{\text{domain}}$ decomposition |
+| `crates/zen7-core/src/memory_gate.rs` | EngramEdit / MoDE spec | Phase II §6 & Phase VIII §25–§26 conditional memory gating ($h_{\text{out}} = h_{\text{base}} + \sum_j g_j(h, k)\Delta E_j(k)$) with fail-closed namespace authorization, domain-isolation zero-contribution guarantee, hash-collision detection, and atomic bit-exact overlay unmount |
+| `crates/zen7-core/src/router.rs` | `enso_router.py` | Enso variant routing (`Flagship` / `Mini` / `Coder` / `Cyber`), extreme-context engine selection (`32K`–`10M`), prefix-sticky rendezvous node selection, and deterministic failover |
+| `crates/zen7-core/src/dataset.rs` | `dataset_zen7.py`, `dataset_zen7_identity.py`, `zen7_align.py` | JSONL dataset/alignment schema, calibrated orthogonal refusal guardrails, and strict license-provenance validator (rejects unlicensed datasets) |
+| `crates/zen7-core/tests/no_python_guard.rs` | `tests/test_no_python_mlx.py` | Automated Rust regression guard (`test_zero_python_ml_runtime`) failing CI if any `.py` file exists outside `_archive/` or any active file imports `torch`, `mlx`, `mlx_lm`, `transformers`, or `vllm` |
+
+### Archived Legacy Python Scripts → Native Rust Replacements
+
+| Retired / Archived Python Script | Canonical Native Rust Replacement |
 |---|---|
+| `zen7_adaptive.py`, `zen7_ternary.py`, `enso_router.py`, `zen7_align.py`, `dataset_zen7.py`, `dataset_zen7_identity.py`, `test_zen7_unified.py`, `tests/test_no_python_mlx.py` | `crates/zen7-core/` (`cargo test --workspace`) + `test_zero_python_ml_runtime` |
+| `eval_zen7_identity.py`, `run_zen7_factorial_loop.py` | Native Rust qualification & benchmark crates (`cargo test --workspace`) + `hanzo-engine` |
 | `_archive/zen7_qwen4.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
-| `_archive/test_zen7_qwen4.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `tests/test_no_python_mlx.py` |
-| `_archive/eval_zen7_validation.py` | `eval_zen7_identity.py` (HTTP client against `hanzo-engine`) + `run_zen7_factorial_loop.py` |
+| `_archive/test_zen7_qwen4.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
+| `_archive/eval_zen7_validation.py` | Native Rust evaluation harness against `hanzo-engine` (`/v1/chat/completions`) |
 | `_archive/train_zen7_pass_bias.py` | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
 | `_archive/train_zen7_identity.py` | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
 | `_archive/bake_zen7_release.py` | `hanzo-ml` + `EngramEdit` / `MoDE` + `hanzo-quant` (shared `Q8_0` PLE `/data/models/ple/ple-c7311d67….gguf`) |
