@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/zen7-core",
+    "crates/zen7-bench",
 ]
 
 [workspace.package]
