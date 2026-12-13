@@ -17,7 +17,6 @@ tags:
 - neural-memory
 - moe
 - mcp
-- mlx
 - gguf
 ---
 
@@ -91,14 +90,6 @@ hanzo-engine serve -m zenlm/zen7-coder --port 36900
 
 # Run an interactive or headless coding session with Hanzo Dev
 hanzo dev --model zen7-coder "refactor the retry helper and add unit tests"
-```
-
-### MLX-LM (Apple Silicon)
-
-```bash
-mlx_lm.generate \
-  --model zenlm/zen7-coder \
-  --prompt "Write a thread-safe Go bounded worker pool with context cancellation."
 ```
 
 ### Transformers (Python)

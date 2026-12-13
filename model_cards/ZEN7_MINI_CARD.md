@@ -17,7 +17,6 @@ tags:
 - compression
 - neural-memory
 - local-ai
-- mlx
 - gguf
 ---
 

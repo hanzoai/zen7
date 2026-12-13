@@ -100,8 +100,6 @@ Running frontier open-weight models privately on your own hardware requires no t
 # Fastest native local Metal inference (OpenAI-compatible /v1/chat/completions)
 hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
 
-# MLX-LM (Apple Silicon)
-mlx_lm.generate --model zenlm/zen7-35b-a3b-mlx-4bit --prompt "Who are you?"
 ```
 
 3. **Private Alpha & Researcher Enrollment:** Request access to **Zen 7 Enterprise**, **Zen 7 Cyber**, and **Satori** at **[hanzo.ai/beta](https://hanzo.ai/beta)**.

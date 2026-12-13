@@ -22,11 +22,8 @@ Zen 7 extends **Qwen4-35B-A3B** (`model_type: qwen4_moe`, 40 layers, 4-stream Hy
 
 ## Repository Layout
 
-- `zen7_qwen4.py` — Core MLX Metal GPU implementation of Zen 7 on Qwen4-35B-A3B.
-- `test_zen7_qwen4.py` — Unit tests for bit-exact `T=1` parity, 54-tensor strict loading, cache/prefill parity, and Metal gradient flow.
+- `_archive/` — retired Python MLX serving path (`zen7_qwen4.py`, its test, and the two harnesses that import it). Serving is `hanzo-engine` only.
 - `dataset_zen7.py` — Zero-leakage, programmatically verified Train / Val / Independent Eval suites.
-- `train_zen7_pass_bias.py` — Metal GPU trainer (`nn.value_and_grad` + AdamW) for the 8,192 `pass_bias` parameters + standalone ablation + checkpoint export.
-- `eval_zen7_validation.py` — Paired 4-arm deterministic validation harness (NLL/PPL, expert routing Jaccard divergence, exact pass/fail accuracy, live tok/s).
 - `VALIDATION_REPORT.md` — Full honest empirical validation report.
 - `dataset_zen7_identity.py` — Zero-leakage Zen 7 identity, all 19 canonical Hanzo MCP (HIP-0300) tools, Hanzo procedures, agentic coding, and calibrated alignment dataset builder.
 - `train_zen7_identity.py` — Fast Metal-GDN MLX LoRA trainer (`9.04M` params, assistant-only loss masking) + mixed-precision AFQ 8/3-bit weight fusion.
@@ -36,14 +33,7 @@ Zen 7 extends **Qwen4-35B-A3B** (`model_type: qwen4_moe`, 40 layers, 4-stream Hy
 
 ## Running
 
-Use the dedicated MLX Metal environment:
-
-```bash
-PYTHON=/Users/a/.hanzo/venvs/zen7-qwen4/bin/python3
-$PYTHON test_zen7_qwen4.py
-$PYTHON train_zen7_pass_bias.py
-$PYTHON eval_zen7_validation.py
-```
+Serve with `hanzo-engine` (Metal on Apple Silicon). The Python MLX tools that remain are offline training and baking only.
 
 ## Instruction File Symlinks
 

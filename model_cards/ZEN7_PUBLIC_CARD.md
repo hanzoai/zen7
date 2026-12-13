@@ -17,7 +17,6 @@ tags:
 - vision-language
 - mcp
 - agentic
-- mlx
 - gguf
 ---
 
@@ -132,14 +131,6 @@ Download **[Hanzo Desktop](https://hanzo.app)** ([hanzo.ai/download](https://han
 
 ```bash
 hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
-```
-
-### MLX-LM (Apple Silicon)
-
-```bash
-mlx_lm.generate \
-  --model zenlm/zen7-35b-a3b-mlx-4bit \
-  --prompt "List the core Hanzo MCP tools for inspecting and editing a repository."
 ```
 
 ### Transformers (Python)
