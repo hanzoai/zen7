@@ -14,7 +14,7 @@ build_oss_ple_corpus.py
 dataset_zen7_deep.py
 dataset_zen7_coder.py
 dataset_zen7_cyber.py
-run_heretic_zen7_cyber.py
+run_aligned_zen7_cyber.py
 fork_zen7.py
 merge_zen7_overlays.py
 eval_zen7_privacy_isolation.py
