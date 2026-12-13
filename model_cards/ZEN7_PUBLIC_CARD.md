@@ -1,6 +1,5 @@
 ---
 license: apache-2.0
-base_model: Qwen/Qwen4-35B-A3B
 pipeline_tag: image-text-to-text
 library_name: transformers
 language:
@@ -24,7 +23,7 @@ tags:
 
 **Zen 7** is the flagship open-weight multimodal reasoning, coding, and agentic intelligence model developed by **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)).
 
-Built as a **Mixture of Diverse Experts (MoDE)** architectural extension on top of a **Qwen4 35B-A3B** three-component foundation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required** and **all 333 multimodal vision tensors preserved intact**.
+Built as a **Mixture of Diverse Experts (MoDE)** architectural extension on top of a **35B-A3B** three-component foundation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required** and **all 333 multimodal vision tensors preserved intact**.
 
 ---
 
@@ -61,7 +60,7 @@ Downloads the right weights for your machine, then serves a private OpenAI-compa
 
 Pick another quant with `zen7:<variant>`: `mlx-{2,3,4,6,8}bit` (17.7 / 24.6 / 31.5 / 45.2 / 59.1 GB; the 2-bit build was incoherent in our test, use 4-bit or higher) or `gguf-{q2_k,q3_k_m,q4_k_m,q6_k,q8_0}` (35.2 / 39.2 / 43.7 / 51.3 / 60.0 GB, each including the 21.8 GB PLE shard). Budget memory at roughly the download size plus context cache.
 
-Weights, all Apache 2.0 (base model Qwen4-35B-A3B is also Apache 2.0):
+Weights, all Apache 2.0 (see NOTICE for the base architecture):
 [BF16 safetensors, 113.7 GB](https://huggingface.co/zenlm/zen7-35b-a3b) ·
 [GGUF Q2_K to Q8_0](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) ·
 MLX [2](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) / [3](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) / [4](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) / [6](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) / [8](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit)-bit
@@ -128,8 +127,8 @@ Zen 7 is **Rust all the way down**: `hanzo-engine` (Metal on Apple Silicon, CUDA
 
 | Archived Python / MLX Script | Canonical Native Rust Replacement |
 |---|---|
-| `_archive/zen7_qwen4.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
-| `_archive/test_zen7_qwen4.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `tests/test_no_python_mlx.py` |
+| `_archive/zen7_runtime.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
+| `_archive/test_zen7_runtime.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `tests/test_no_python_mlx.py` |
 | `_archive/eval_zen7_validation.py` | `eval_zen7_identity.py` (`hanzo-engine` HTTP) + `run_zen7_factorial_loop.py` |
 | `_archive/train_zen7_pass_bias.py` | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
 | `_archive/train_zen7_identity.py` | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
@@ -188,7 +187,7 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 
 - **Zen 1 – Zen 6:** Earlier open-weight generations.
 - **Zen 7 ([hanzo.ai/zen7](https://hanzo.ai/zen7)):** Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope).
-- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Qwen4).
+- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Zen 7).
 - **Mugen ([hanzo.ai/mugen](https://hanzo.ai/mugen) — Proprietary Zen 8 Enterprise):** Adaptive intelligence runtime across 6 timescales.
 - **Satori ([hanzo.ai/satori](https://hanzo.ai/satori) — Adaptive Reasoning):** Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning.
 

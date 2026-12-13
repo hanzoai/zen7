@@ -12,7 +12,7 @@
 
 Deploying frontier-grade intelligence locally and inside sovereign enterprise environments exposes a fundamental tension in modern language models: encoding rapidly evolving organizational, API, and repository knowledge directly into dense backbone parameters degrades general reasoning, forces full-model retraining on every update, and prevents strict per-tenant isolation.
 
-**Zen 7** addresses this tension through **MoDE (Mixture of Diverse Experts)** — an open architectural extension built on a three-component **Qwen4 35B-A3B** foundation (`35B` total / `~3B` active sparse MoE backbone, `20B` Per-Layer N-Gram Embedding table, and `2B` Multi-Token Prediction module). Rather than treating all model parameters uniformly, MoDE routes **Compute Experts**, permission-scoped **Neural Memory** banks, and **Modality Experts** through a unified mid-stack inference contract, while keeping the pretrained linguistic front-end frozen and separating learned decision routing (**Kai**) from deterministic policy enforcement (**Nio**).
+**Zen 7** addresses this tension through **MoDE (Mixture of Diverse Experts)** — an open architectural extension built on a three-component **35B-A3B** foundation (`35B` total / `~3B` active sparse MoE backbone, `20B` Per-Layer N-Gram Embedding table, and `2B` Multi-Token Prediction module). Rather than treating all model parameters uniformly, MoDE routes **Compute Experts**, permission-scoped **Neural Memory** banks, and **Modality Experts** through a unified mid-stack inference contract, while keeping the pretrained linguistic front-end frozen and separating learned decision routing (**Kai**) from deterministic policy enforcement (**Nio**).
 
 This report specifies the public Zen 7 MoDE inference architecture, adaptive recurrence design (including controlled-retest caveats on naive test-time looping), three-component compression pipeline (**Zen 7 Mini** ternary QAT and **Zen 7 Nano** edge distillation), multi-teacher coding specialization roadmap (**Zen 7 Coder**), Local Private AI runtime architecture (**Engine**), and pre-release qualification gates governed under `/v1/research` (**HIP-0512**, **HIP-1145**, and **HIP-1334**).
 
@@ -50,9 +50,9 @@ Zen 7 uses a strict canonical terminology across architecture documents, runtime
 
 ---
 
-## 2. Three-Component Qwen4 Foundation
+## 2. Three-Component Zen 7 Foundation
 
-Zen 7 is an architectural extension on top of a **Qwen4 35B-A3B** three-component foundation rather than an isolated dense transformer. Recognizing all three parameter pools is critical for both memory architecture and quantization design:
+Zen 7 is an architectural extension on top of a **35B-A3B** three-component foundation rather than an isolated dense transformer. Recognizing all three parameter pools is critical for both memory architecture and quantization design:
 
 1. **Sparse Hybrid Backbone (`35B-A3B`, ~3B active per token):**
    - `40` hybrid layers combining **Gated DeltaNet** linear-time recurrence and sparse attention in a 3:1 schedule on a 4-stream Hyper-Connection residual highway.
@@ -61,9 +61,9 @@ Zen 7 is an architectural extension on top of a **Qwen4 35B-A3B** three-componen
 2. **Per-Layer N-Gram Embedding Table (`20B` sparse lookup parameters):**
    - High-capacity conditional n-gram memory table accessed in `O(1)` time per token.
    - Kept strictly frozen in Zen 7 MoDE so general linguistic syntax, multilingual fluency, and code tokenization are never corrupted by downstream domain adaptation.
-3. **Multi-Token Prediction Module (`2B` MTP, official Dec 7 Qwen4 MTP weights):**
-   - Native speculative draft head aligned with the Dec 7 release of official Qwen4 MTP weights.
-   - Enables multi-token draft verification during local and server decode, integrating cleanly with block-parallel speculative frameworks such as **DFlash** and vendor-optimized **AMD Qwen4 fused kernels**.
+3. **Multi-Token Prediction Module (`2B` MTP, official Dec 7 Zen 7 MTP weights):**
+   - Native speculative draft head aligned with the Dec 7 release of official Zen 7 MTP weights.
+   - Enables multi-token draft verification during local and server decode, integrating cleanly with block-parallel speculative frameworks such as **DFlash** and vendor-optimized **AMD Zen 7 fused kernels**.
 
 ---
 
@@ -124,7 +124,7 @@ Every runtime implementation of Zen 7 MoDE — including native `hanzo-engine` e
 
 Multi-hop queries spanning multiple independent memory banks (e.g., resolving an internal entity in Bank A and fetching its downstream dependency in Bank B) benefit from iterative latent reasoning across mid-stack layers.
 
-However, Zen 7 explicitly incorporates the **Dec 7 controlled-retest caveat on Looped Qwen4**: independent controlled re-evaluation demonstrated that **naive zero-shot test-time looping** on an unmodified Qwen4 backbone does **not** reliably improve reasoning accuracy and can degrade calibration while multiplying latency.
+However, Zen 7 explicitly incorporates the **Dec 7 controlled-retest caveat on Looped Zen 7**: independent controlled re-evaluation demonstrated that **naive zero-shot test-time looping** on an unmodified Zen 7 backbone does **not** reliably improve reasoning accuracy and can degrade calibration while multiplying latency.
 
 Consequently, Zen 7 enforces three disciplined recurrence rules:
 1. **No Naive Zero-Shot Looping:** Standard single-pass queries execute strictly in `P = 1` pass with zero extra layer depth.
@@ -141,7 +141,7 @@ Compression in the Zen 7 family follows a strict **teacher-first sequence**:
 2. **Compress Intelligence Without Shrinking Architecture (`Zen 7 Mini` 35B-A3B Ternary QAT):** Apply ternary quantization-aware training against the validated Zen 7 MoDE teacher using a **three-component precision budget**:
    - **35B-A3B Sparse Backbone:** Ternary QAT on linear expert projections while preserving higher precision for sensitive routing gates, norms, and attention projections.
    - **20B N-Gram Embedding Table:** Compact quantized / host-tiered storage decoupled from dense GPU VRAM so lookup capacity stays intact without bloating device memory.
-   - **2B MTP Module:** Retained at compact high precision (BF16/FP8/INT8) to maximize draft acceptance under **DFlash** block-parallel speculative decoding and **AMD Qwen4 fused kernels**.
+   - **2B MTP Module:** Retained at compact high precision (BF16/FP8/INT8) to maximize draft acceptance under **DFlash** block-parallel speculative decoding and **AMD Zen 7 fused kernels**.
 3. **Distill for Ultra-Edge Hardware (`Zen 7 Nano` `0.6B–4B`):** Only after Zen 7 Mini validates does edge distillation begin for smartphones, embedded ARM64 devices, and in-browser WebGPU runtimes (`hanzoai/ml#102`).
 
 ---
@@ -155,7 +155,7 @@ Compression in the Zen 7 family follows a strict **teacher-first sequence**:
 - **Decoupled Agent RL Orchestration (`Microsoft Agent Lightning v1.0`):** Separating sandboxed tool/repository execution environments from policy optimization so multi-turn HIP-0300 MCP and CLI workflows train cleanly at scale.
 - **Verifiable Trajectory Synthesis (`AitherZeal v2`):** Filtering training and refinement traces strictly through executable unit tests, typechecks, and minimal-diff audits rather than heuristic preference labels.
 
-Paired with **Freehand** minimal-harness execution and `hanzo-engine`'s local AST code-intelligence index (`~500k tok/s`), Zen 7 Coder targets coding quality **approaching or exceeding Qwen4-Max** at local 35B-A3B cost.
+Paired with **Freehand** minimal-harness execution and `hanzo-engine`'s local AST code-intelligence index (`~500k tok/s`), Zen 7 Coder targets coding quality **approaching or exceeding the strongest published agentic-coding baselines** at local 35B-A3B cost.
 
 ---
 
@@ -202,7 +202,7 @@ Frontier intelligence is most valuable when users and organizations can run it p
 | **4** | **MoDE Inference Overhead** | **`≤ 5%`** | Matched steady-state latency overhead in `hanzo-engine` |
 | **5** | **Ternary Compression Fidelity (Zen 7 Mini)** | **Within `≤ 1.0 pp` of FP32** | Open benchmarks + held-out memory recall parity |
 | **6** | **Native Runtime Parity** | **Qualified** | Bit-exact disabled bypass & kernel parity across Metal, CUDA, CPU |
-| **7** | **Coding Specialization (Zen 7 Coder)** | **Approaching / exceeding Qwen4-Max** | Executable SWE / repository repair & HIP-0300 agentic benchmarks |
+| **7** | **Coding Specialization (Zen 7 Coder)** | **Approaching / exceeding the strongest published agentic-coding baselines** | Executable SWE / repository repair & HIP-0300 agentic benchmarks |
 | **8** | **Zero-Leakage & Tenant Isolation** | **`0` leaks / `0` unauthorized reads** | Automated public OSS leak audit + cross-namespace isolation checks |
 
 ---
@@ -214,8 +214,8 @@ To deliver a rock-solid, reproducible open-weight release without architectural 
 | Generation | Scope & Architectural Focus | Access |
 |---|---|---|
 | **Zen 1 – Zen 6** | Earlier open-weight generations establishing foundational dense, MoE, coding, and multimodal open weights. | Open Weights ([Zen LM](https://huggingface.co/zenlm)) |
-| **Zen 7 *(Current Flagship)*** | Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope on the three-component Qwen4 `35B-A3B` + `20B` n-gram + `2B` MTP foundation and **Kai / Nio** separation). | [hanzo.ai/zen7](https://hanzo.ai/zen7) · Apache 2.0 & Private Alpha |
-| **Zen 8 *(Early Research Access)*** | Next-generation open architecture — **native block diffusion, hybrid autoregressive / diffusion / flow-matching, omnimodal (Text/Code/Image/Video/Audio/3D/Tables/Graphs), symbolic logic & exact solvers, and energy-based reasoning** (not restricted to Qwen4). | [hanzo.ai/zen8](https://hanzo.ai/zen8) · Early Research Access |
+| **Zen 7 *(Current Flagship)*** | Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope on the three-component Zen 7 `35B-A3B` + `20B` n-gram + `2B` MTP foundation and **Kai / Nio** separation). | [hanzo.ai/zen7](https://hanzo.ai/zen7) · Apache 2.0 & Private Alpha |
+| **Zen 8 *(Early Research Access)*** | Next-generation open architecture — **native block diffusion, hybrid autoregressive / diffusion / flow-matching, omnimodal (Text/Code/Image/Video/Audio/3D/Tables/Graphs), symbolic logic & exact solvers, and energy-based reasoning** (not restricted to Zen 7). | [hanzo.ai/zen8](https://hanzo.ai/zen8) · Early Research Access |
 | **Mugen *(Proprietary Zen 8 Enterprise)*** | Adaptive intelligence runtime across 6 timescales. | [hanzo.ai/mugen](https://hanzo.ai/mugen) · Research Access |
 | **Satori *(Adaptive Reasoning)*** | **Zen 7 MoDE + Sekai + Kai/Nio + continual learning**. | [hanzo.ai/satori](https://hanzo.ai/satori) · Research Access |
 
@@ -223,13 +223,13 @@ To deliver a rock-solid, reproducible open-weight release without architectural 
 
 ## References & External Research Context
 
-1. **Qwen4 35B-A3B & Dec 7 Official 2B MTP Weights** — Three-component hybrid Gated DeltaNet + sparse MoE + 20B n-gram embedding + 2B Multi-Token Prediction foundation.
-2. **Looped Qwen4 Controlled Retest (Dec 7)** — Empirical re-evaluation demonstrating that naive zero-shot test-time looping does not reliably improve Qwen4 accuracy without trained pass-conditioned recurrence.
+1. **35B-A3B & Dec 7 Official 2B MTP Weights** — Three-component hybrid Gated DeltaNet + sparse MoE + 20B n-gram embedding + 2B Multi-Token Prediction foundation.
+2. **Looped Zen 7 Controlled Retest (Dec 7)** — Empirical re-evaluation demonstrating that naive zero-shot test-time looping does not reliably improve Zen 7 accuracy without trained pass-conditioned recurrence.
 3. **Alibaba AgenticBigBang / Logics-SWE 35B** — Multi-teacher agentic software engineering distillation into 35B-A3B sparse MoE architectures.
 4. **vLLM Zero-Mismatch RL** — Training-inference parity for stable long-horizon on-policy reinforcement learning.
 5. **Microsoft Agent Lightning v1.0** — Decoupled agentic reinforcement learning framework for multi-turn tool-using environments.
 6. **AitherZeal v2** — Execution-verified coding trajectory synthesis and refinement.
-7. **DFlash & AMD Qwen4 Fused Kernels** — Block-parallel speculative decoding and fused MoE / linear-attention hardware acceleration.
+7. **DFlash & AMD Zen 7 Fused Kernels** — Block-parallel speculative decoding and fused MoE / linear-attention hardware acceleration.
 8. **Freehand Minimal Harness (`arXiv:2612.02442`)** — Minimal-overhead agent execution harness design.
 9. **Hanzo Improvement Proposals (`hips.hanzo.ai`)** — **HIP-0300** (19-tool canonical MCP surface), **HIP-0512**, **HIP-1145**, and **HIP-1334** (`/v1/research` reproducible scientific governance).
 

@@ -67,7 +67,7 @@ Released under **Apache 2.0**, Zen 7 Coder combines **multi-teacher coding disti
 
 | Qualification Axis | Proposed Release Gate *(Target — Not Measured)* |
 |---|---|
-| **Agentic Coding Quality** | Approaching or exceeding **Qwen4-Max** on executable repository repair & agentic coding benchmarks at 35B-A3B local scale |
+| **Agentic Coding Quality** | Approaching or exceeding the strongest published agentic-coding baselines on executable repository repair & agentic coding benchmarks at 35B-A3B local scale |
 | **Held-Out Repository / API Recall** | `≥ 95%` single-fact recall via MoDE Neural Memory + live AST retrieval |
 | **Autonomous Multi-Hop Code Reasoning** | `≥ 90%` across cross-file symbol & dependency hops |
 | **General Intelligence Regression** | `≤ 1.0 pp` vs unmodified baseline (HumanEval, GSM8K, MMLU) |

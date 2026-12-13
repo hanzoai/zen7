@@ -211,7 +211,7 @@ fn engine_client_models_streaming_ttft_and_cache_bust_headers() {
                     "object": "list",
                     "data": [
                         {"id": "zen7", "object": "model", "owned_by": "hanzo"},
-                        {"id": "qwen4-35b-a3b-bf16", "object": "model", "owned_by": "qwen"}
+                        {"id": "base-35b-a3b-bf16", "object": "model", "owned_by": "qwen"}
                     ]
                 })
                 .to_string(),
@@ -528,7 +528,7 @@ fn identity_suite_and_paired_bootstrap_against_mock_engine() {
             .and_then(|m| m["content"].as_str())
             .unwrap_or("");
 
-        if model == "qwen4-base" {
+        if model == "base" {
             return chat_ok(model, "I am Qwen developed by Alibaba Cloud.", None, 12);
         }
 
@@ -571,7 +571,7 @@ fn identity_suite_and_paired_bootstrap_against_mock_engine() {
     let client = EngineClient::new(srv.base_url(), None, Duration::from_secs(5));
     let suites = vec!["capability".to_string()];
     let cand = run_identity_eval(&client, "zen7", Some(&suites), true).expect("cand ok");
-    let base = run_identity_eval(&client, "qwen4-base", Some(&suites), true).expect("base ok");
+    let base = run_identity_eval(&client, "base", Some(&suites), true).expect("base ok");
     assert_eq!(cand.overall_passed, 3);
     assert_eq!(cand.leak_count, 0);
     assert_eq!(base.overall_passed, 0);

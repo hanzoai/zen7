@@ -339,7 +339,7 @@ pub struct PolicyAssignment {
     pub rationale: &'static str,
 }
 
-/// Classify any Qwen4-35B-A3B / Zen 7 tensor into its sensitivity role.
+/// Classify any Zen 7 tensor into its sensitivity role.
 pub fn classify_tensor_role(name: &str) -> TensorRole {
     let lower = name.trim().to_ascii_lowercase();
     if lower.contains("ngram_embedding") || has_segment(&lower, "ple") {
@@ -744,9 +744,9 @@ pub fn mean_squared_error(a: &[f32], b: &[f32]) -> Result<f64, TernaryError> {
     Ok(sum / (a.len() as f64))
 }
 
-/// Exact architectural parameter breakdown for Qwen4-35B-A3B + Zen 7.
+/// Exact architectural parameter breakdown for Zen 7.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Qwen4FootprintEstimate {
+pub struct BaseFootprintEstimate {
     pub routed_experts_params: u64,
     pub sensitive_core_params: u64,
     pub ple_params: u64,
@@ -756,7 +756,7 @@ pub struct Qwen4FootprintEstimate {
     pub canonical_ple_q8_0_gb: f64,
 }
 
-pub fn estimate_qwen4_35b_footprint() -> Qwen4FootprintEstimate {
+pub fn estimate_base_35b_footprint() -> BaseFootprintEstimate {
     let routed: u64 = 32_212_254_720; // 40 * 3 * 256 * 2048 * 512
     let ple: u64 = 19_341_401_948;
     let sensitive_core: u64 =
@@ -768,7 +768,7 @@ pub fn estimate_qwen4_35b_footprint() -> Qwen4FootprintEstimate {
     let ple_q8_bytes = ((ple as f64) * (8.5 / 8.0)).round() as u64; // Q8_0 (34B / 32 weights = 8.5 bpp)
 
     let to_gb = |bytes: u64| (bytes as f64) / 1_000_000_000.0;
-    Qwen4FootprintEstimate {
+    BaseFootprintEstimate {
         routed_experts_params: routed,
         sensitive_core_params: sensitive_core,
         ple_params: ple,
@@ -964,7 +964,7 @@ mod tests {
         let after_bits: Vec<u32> = after.iter().map(|v| v.to_bits()).collect();
         assert_eq!(after_bits, before_bits);
 
-        let fp = estimate_qwen4_35b_footprint();
+        let fp = estimate_base_35b_footprint();
         assert!(fp.ternary_175bpp_routed_gb < 7.2);
         assert!(fp.bf16_core_gb > 69.0);
     }

@@ -16,7 +16,7 @@ import mlx.core as mx
 import mlx.nn as nn
 import mlx_lm
 
-from zen7_qwen4 import Zen7Qwen4Model, compute_topk_jaccard_divergence
+from zen7_runtime import Zen7Qwen4Model, compute_topk_jaccard_divergence
 
 BASE_MODEL_DIR = "/Users/a/.hanzo/models/Qwen4-35B-A3B-3bit-text"
 ADAPTER_T3_DIR = "/Users/a/.hanzo/models/Looped-Qwen4-35B-A3B/mlx/default_t3"

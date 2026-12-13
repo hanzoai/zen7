@@ -1,0 +1,11 @@
+Zen 7
+Copyright 2026 Hanzo AI, Inc. and Zoo Labs Foundation
+
+Zen 7 is built on the Qwen4-35B-A3B mixture-of-experts architecture, Copyright 2026
+Alibaba Cloud, licensed under the Apache License, Version 2.0 (see LICENSE). The weights, code
+and configuration in Zen 7 releases have been modified by Hanzo AI, Inc. and Zoo Labs Foundation.
+Zen 7 is not endorsed by the original licensor.
+
+Provenance records in this repository (*.json metrics, verdicts and manifests) quote the
+identifiers of the checkpoints they were measured on, and the retired Python reference in
+_archive/ is kept as written.

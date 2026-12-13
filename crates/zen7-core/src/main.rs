@@ -9,7 +9,7 @@ use zen7_core::router::{
     select_context_engine, select_variant, Difficulty, QueryDomain, RoutingRequest,
 };
 use zen7_core::ternary::{
-    assign_mixed_precision, estimate_qwen4_35b_footprint, QuantizationProfile,
+    assign_mixed_precision, estimate_base_35b_footprint, QuantizationProfile,
 };
 
 fn usage() {
@@ -32,7 +32,7 @@ fn main() -> ExitCode {
 
     match args[1].as_str() {
         "footprint" => {
-            let fp = estimate_qwen4_35b_footprint();
+            let fp = estimate_base_35b_footprint();
             println!("{}", serde_json::to_string_pretty(&fp).unwrap());
             ExitCode::SUCCESS
         }

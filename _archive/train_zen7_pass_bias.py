@@ -28,7 +28,7 @@ import mlx.optimizers as optim
 import mlx_lm
 
 from dataset_zen7 import SFTExample, build_train_examples, build_val_examples
-from zen7_qwen4 import (
+from zen7_runtime import (
     Zen7Qwen4Model,
     compute_topk_jaccard_divergence,
 )

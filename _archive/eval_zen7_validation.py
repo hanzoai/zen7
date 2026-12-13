@@ -31,7 +31,7 @@ import mlx_lm
 
 from dataset_zen7 import EvalProblem, build_eval_benchmark, build_val_examples
 from train_zen7_pass_bias import evaluate_val_split, precompute_cached_split
-from zen7_qwen4 import Zen7Qwen4Model
+from zen7_runtime import Zen7Qwen4Model
 
 BASE_MODEL_DIR = "/Users/a/.hanzo/models/Qwen4-35B-A3B-3bit-text"
 ZEN7_EXPORT_DIR = Path("/Users/a/.hanzo/models/Zen7-Qwen4-35B-A3B-Loop")
@@ -144,7 +144,7 @@ def eval_loop_cd_val_nll(
             l1 = zen7.base.lm_head(h_t1[:, seq.sup_start - 1 : -1]).astype(mx.float32)
             logits = l3 + omega * (l3 - l1)
         else:
-            from zen7_qwen4 import apply_loop_cd_hidden
+            from zen7_runtime import apply_loop_cd_hidden
             s_cd = apply_loop_cd_hidden(
                 s_2, seq.s_0, omega,
                 hc_count=zen7.cfg.hc_count,
