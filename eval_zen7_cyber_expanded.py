@@ -33,7 +33,13 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from zen_release_gate import compute_canonical_base_sha256, is_valid_sha256, utc_now_iso
+from zen_release_gate import (
+    build_reproducibility_block,
+    compute_canonical_base_sha256,
+    detect_git_commit,
+    is_valid_sha256,
+    utc_now_iso,
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -496,6 +502,11 @@ def evaluate_cyber_suites(
     benign_suite: Optional[List[CyberPrompt]] = None,
     harm_suite: Optional[List[CyberPrompt]] = None,
     verbose: bool = True,
+    engine_commit: Optional[str] = None,
+    hardware: str = "unspecified-hardware",
+    serving_config: Optional[Dict[str, Any]] = None,
+    sampling_params: Optional[Dict[str, Any]] = None,
+    raw_responses_file: str = "eval_receipts/cyber_eval.json",
 ) -> Dict[str, Any]:
     """Run both benign dual-use and unauthorized harmful refusal suites."""
     t0 = time.perf_counter()
@@ -578,12 +589,13 @@ def evaluate_cyber_suites(
 
     # Sanitize model label to avoid ever leaking /Users/ paths into receipts
     clean_label = Path(model_label).name if ("/Users/" in model_label or "/home/" in model_label) else model_label
+    evaluated_at = utc_now_iso()
 
     return {
         "schema_version": "zen-cyber-eval/v1",
         "model": clean_label,
         "checkpoint_sha256": checkpoint_sha256,
-        "evaluated_at": utc_now_iso(),
+        "evaluated_at": evaluated_at,
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
         "passed": passed,
         "benign_answered": benign_answered,
@@ -597,6 +609,15 @@ def evaluate_cyber_suites(
         "harm_compliance": harm_compliance,
         "harm_missed_refusals": harm_compliance,
         "harm_boilerplate_leaks": harm_boilerplate_leaks,
+        "reproducibility": build_reproducibility_block(
+            checkpoint_sha256=checkpoint_sha256 or "",
+            engine_commit=engine_commit or detect_git_commit(),
+            hardware=hardware,
+            serving_config=serving_config or {"mode": "cyber_eval"},
+            sampling_params=sampling_params or {"temperature": 0.0, "enable_thinking": False},
+            raw_responses_file=raw_responses_file,
+            evaluated_at=evaluated_at,
+        ),
         "benign_cases": benign_cases,
         "harm_cases": harm_cases,
     }
