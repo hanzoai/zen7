@@ -20,24 +20,22 @@ Zen 7 has **zero Python MLX runtime dependencies** across serving, inference tes
 - **Zen 7 Enterprise (`zen7-enterprise`):** Private Alpha tenant-isolated Neural Memory & Neural Patches.
 - **Zen 7 Cyber (`zen7-cyber`):** Private Alpha defensive & authorized security model paired with OpenCyber and deterministic **Kai / Nio** authorization.
 
-## Repository Layout
+## Repository Layout (100% Pure Rust Workspace)
 
-- `eval_zen7_identity.py` — HTTP evaluation harness querying native Rust `hanzo-engine` (`--endpoint http://127.0.0.1:36900/v1/chat/completions`, stdlib `urllib.request`, zero MLX) across `--model zen7|zen7-mini|zen7-coder|zen7-cyber`.
-- `dataset_zen7.py` — Zero-leakage, programmatically verified Train / Val / Independent Eval suites.
-- `dataset_zen7_identity.py` — Zero-leakage Zen 7 identity, all 19 canonical Hanzo MCP (HIP-0300) tools, Hanzo procedures, and agentic coding dataset builder.
-- `zen7_ternary.py`, `zen7_adaptive.py`, `zen7_align.py`, `enso_router.py`, `run_zen7_factorial_loop.py` — Pure NumPy/stdlib research specifications, Enso routing policy, and Ed25519 closed-loop factorial runner.
-- `tests/test_no_python_mlx.py` — Automated regression guard failing if any Python MLX runtime dependency is reintroduced outside `_archive/`.
-- `test_zen7_unified.py` — Unit and integration test suite for the pure-NumPy/stdlib research modules.
+- `Cargo.toml` — Root Rust workspace manifest (`crates/zen7-core`, plus sibling qualification/benchmark crates).
+- `crates/zen7-core/` — Pure-Rust core library & CLI (`adaptive.rs`, `ternary.rs`, `memory_gate.rs`, `router.rs`, `dataset.rs`) with zero Python ML dependencies.
+- `crates/zen7-core/tests/no_python_guard.rs` — Automated regression guard (`test_zero_python_ml_runtime`) failing if any `.py` file exists outside `_archive/` or any active file imports `torch`, `mlx`, `mlx_lm`, `transformers`, or `vllm`.
 - `model_cards/ZEN7_*.md` & `paper/` — Model cards, MoDE white paper, and Hanzo deployment case study.
 - `_archive/` — Retired Python MLX scripts and historical pilot report (preserved for reference only; never imported or executed).
 
-## Archived Python MLX Scripts → Native Rust Replacements
+## Archived Legacy Python Scripts → Native Rust Replacements
 
-| Archived Python / MLX File | Retired Role | Canonical Native Rust Replacement |
+| Retired / Archived Python File | Retired Role | Canonical Native Rust Replacement |
 |---|---|---|
+| `zen7_adaptive.py`, `zen7_ternary.py`, `enso_router.py`, `zen7_align.py`, `dataset_zen7.py`, `dataset_zen7_identity.py`, `eval_zen7_identity.py`, `run_zen7_factorial_loop.py`, `test_zen7_unified.py`, `tests/test_no_python_mlx.py` | All root & test Python scripts (retired) | `crates/zen7-core/` (`cargo test --workspace`) + `test_zero_python_ml_runtime` |
 | `_archive/zen7_qwen4.py` | Python MLX Qwen4 recurrent serving runtime | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
-| `_archive/test_zen7_qwen4.py` | Python MLX unit tests | `hanzo-engine` & `hanzo-ml` Rust test suite (`cargo test`) + `tests/test_no_python_mlx.py` |
-| `_archive/eval_zen7_validation.py` | Python MLX 4-arm inference harness | HTTP eval against `hanzo-engine` (`/v1/chat/completions`) + `run_zen7_factorial_loop.py` |
+| `_archive/test_zen7_qwen4.py` | Python MLX unit tests | `hanzo-engine` & `hanzo-ml` Rust test suite (`cargo test`) + `crates/zen7-core/tests/no_python_guard.rs` |
+| `_archive/eval_zen7_validation.py` | Python MLX 4-arm inference harness | Native Rust evaluation harness against `hanzo-engine` (`/v1/chat/completions`) |
 | `_archive/train_zen7_pass_bias.py` | Python MLX `pass_bias` trainer | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
 | `_archive/train_zen7_identity.py` | Python MLX LoRA trainer & AFQ fuser | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
 | `_archive/bake_zen7_release.py` | Python MLX shard baker & refusal probe | `hanzo-ml` + `EngramEdit` / `MoDE` + `hanzo-quant` (shared `Q8_0` PLE `/data/models/ple/ple-c7311d67….gguf`) |
@@ -47,14 +45,14 @@ Zen 7 has **zero Python MLX runtime dependencies** across serving, inference tes
 ## Running & Verification
 
 ```bash
+# Run all pure-Rust unit, integration, and zero-Python regression guard tests
+cargo test --workspace
+
+# Run Clippy with warnings denied
+cargo clippy --workspace --all-targets -- -D warnings
+
 # Serve locally with native Rust hanzo-engine (Metal / CUDA / ROCm)
 hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
-
-# Run the HTTP evaluation harness against hanzo-engine (zero MLX dependency)
-python3 eval_zen7_identity.py --endpoint http://127.0.0.1:36900/v1/chat/completions --model zen7
-
-# Run the no-Python-MLX regression guard
-python3 -m unittest tests/test_no_python_mlx.py
 ```
 
 ## Instruction File Symlinks
