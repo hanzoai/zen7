@@ -39,7 +39,8 @@ Built as a **Mixture of Diverse Experts (MoDE)** architectural extension on top 
 | **Three-Component Base** | **35B-A3B** sparse MoE backbone (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid 3:1 Gated DeltaNet + sparse-attention layers on a 4-stream Hyper-Connection highway) + **20B** Per-Layer N-Gram Embedding table + **2B** Multi-Token Prediction (MTP) module |
 | **MoDE Extensions** | **Neural Memory** (sparse, permission-scoped memory banks), **Neural Patch** (versioned isolated updates & atomic rollback), adaptive recurrence, and **Kai / Nio** decision-policy separation |
 | **Vision Modality** | All **333 vision tensors** preserved intact (`model-vision.safetensors` in MLX; `mmproj` in GGUF) |
-| **Distribution Formats** | BF16 Safetensors (`113.71 GB`), MLX `2/3/4/6/8-bit`, GGUF `Q2_K`–`Q8_0` + `mmproj` |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Distribution Formats** | BF16 Safetensors (`113.71 GB`), GGUF `Q2_K`–`Q8_0` + shared `Q8_0` PLE + `mmproj`, and optional MLX `2/3/4/6/8-bit` checkpoint interchange (loaded natively by `hanzo-engine` Metal; zero Python MLX runtime) |
 | **Ecosystem Scope** | Public Hanzo, Lux, and Zoo open-source ecosystems only (`0` private internal repository paths) |
 
 ---
@@ -55,8 +56,8 @@ Downloads the right weights for your machine, then serves a private OpenAI-compa
 
 | Machine | `zen7` downloads | Disk |
 |---|---|---:|
-| Apple Silicon | MLX 4-bit | 31.5 GB |
-| Linux, Windows, Intel Mac | GGUF Q4_K_M + shared PLE shard | 43.7 GB |
+| Apple Silicon | MLX 4-bit *(optional checkpoint interchange loaded natively by `hanzo-engine` Metal)* | 31.5 GB |
+| Linux, Windows, Intel Mac | GGUF Q4_K_M + shared canonical `Q8_0` PLE shard (`/data/models/ple/ple-c7311d67….gguf`) | 43.7 GB |
 
 Pick another quant with `zen7:<variant>`: `mlx-{2,3,4,6,8}bit` (17.7 / 24.6 / 31.5 / 45.2 / 59.1 GB; the 2-bit build was incoherent in our test, use 4-bit or higher) or `gguf-{q2_k,q3_k_m,q4_k_m,q6_k,q8_0}` (35.2 / 39.2 / 43.7 / 51.3 / 60.0 GB, each including the 21.8 GB PLE shard). Budget memory at roughly the download size plus context cache.
 
@@ -114,10 +115,27 @@ Hardware serving throughput measured via `hanzo-engine` on Apple M4 Max (128 GB 
 
 | Format | Repository | Footprint |
 |---|---|---|
-| **BF16 Safetensors** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) | `113.71 GB` (canonical full precision + 333 vision tensors) |
-| **MLX 4-bit (Recommended Mac)** | [`zenlm/zen7-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) | Apple Silicon Metal (`model-vision.safetensors` preserved) |
-| **MLX 2-bit / 3-bit / 6-bit / 8-bit** | [`2-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) · [`3-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) · [`6-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) · [`8-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit) | Multi-precision Apple Silicon suite |
-| **GGUF (`Q2_K` → `Q8_0` + `mmproj`)** | [`zenlm/zen7-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | `Q2_K` `13.46 GB`, `Q3_K_M` `17.39 GB`, `Q4_K_M` `21.98 GB`, `Q6_K` `29.53 GB`, `Q8_0` `38.22 GB` + `mmproj` |
+| **BF16 Safetensors** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) | `113.71 GB` (canonical full precision + 333 vision tensors; source for per-expert adapters $y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **GGUF (`Q2_K` → `Q8_0` + shared `Q8_0` PLE + `mmproj`)** | [`zenlm/zen7-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | `Q2_K` `13.46 GB`, `Q3_K_M` `17.39 GB`, `Q4_K_M` `21.98 GB`, `Q6_K` `29.53 GB`, `Q8_0` `38.22 GB` + shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`) + `mmproj` |
+| **MLX 4-bit *(Optional Checkpoint Interchange)*** | [`zenlm/zen7-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) | Loaded natively by `hanzo-engine` Metal (`model-vision.safetensors` preserved; zero Python MLX runtime) |
+| **MLX 2/3/6/8-bit *(Optional Checkpoint Interchange)*** | [`2-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) · [`3-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) · [`6-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) · [`8-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit) | Optional Apple Silicon checkpoint interchange suite loaded natively by `hanzo-engine` Metal |
+
+---
+
+## Native Rust Stack & Python MLX Retirement
+
+Zen 7 is **Rust all the way down**: `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, the shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an optional interchange format loaded natively by `hanzo-engine` Metal.
+
+| Archived Python / MLX Script | Canonical Native Rust Replacement |
+|---|---|
+| `_archive/zen7_qwen4.py` | `hanzo-engine` (Metal / CUDA / ROCm) + Kernel DSL + `MoDE` |
+| `_archive/test_zen7_qwen4.py` | `hanzo-engine` & `hanzo-ml` Rust tests (`cargo test`) + `tests/test_no_python_mlx.py` |
+| `_archive/eval_zen7_validation.py` | `eval_zen7_identity.py` (`hanzo-engine` HTTP) + `run_zen7_factorial_loop.py` |
+| `_archive/train_zen7_pass_bias.py` | `hanzo-ml` (`MoDE` / `EngramEdit` pass-conditioned routing) |
+| `_archive/train_zen7_identity.py` | `hanzo-ml` + per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| `_archive/bake_zen7_release.py` | `hanzo-ml` + `EngramEdit` / `MoDE` + `hanzo-quant` (shared `Q8_0` PLE) |
+| `_archive/export_and_publish_zen7.py` | `hanzo-quant` (GGUF + optional MLX checkpoint interchange) + `hf` CLI |
+| `_archive/VALIDATION_REPORT.md` | `/v1/research` Rust verification receipts (`HIP-0512`, `HIP-1145`, `HIP-1334`) |
 
 ---
 
@@ -160,7 +178,7 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 | **Zen 7** | Flagship 35B-A3B MoDE intelligence | Public · Apache 2.0 | [ZEN7_PUBLIC_CARD.md](ZEN7_PUBLIC_CARD.md) |
 | **Zen 7 Mini** | Same 35B-A3B, ternary QAT compression (built after Zen 7 MoDE teacher validates, before Nano) | Public · Apache 2.0 | [ZEN7_MINI_CARD.md](ZEN7_MINI_CARD.md) |
 | **Zen 7 Nano** | Distilled `0.6B–4B` for mobile, embedded & browser | Public · Apache 2.0 | [ZEN7_NANO_CARD.md](ZEN7_NANO_CARD.md) |
-| **Zen 7 Coder** | Specialized MoDE for agentic software engineering (multi-teacher distillation) | Public · Apache 2.0 | [ZEN7_CODER_CARD.md](ZEN7_CODER_CARD.md) |
+| **Zen 7 Coder** | Specialized MoDE for agentic software engineering + programmable OSS N-gram memory (strictly isolated from private repos; no Cyber refusal-removal transformations) | Public · Apache 2.0 | [ZEN7_CODER_CARD.md](ZEN7_CODER_CARD.md) |
 | **Zen 7 Enterprise** | Private Neural Memory for organizational intelligence | Private Alpha · Commercial | [ZEN7_ENTERPRISE_CARD.md](ZEN7_ENTERPRISE_CARD.md) |
 | **Zen 7 Cyber** | Specialized MoDE for defensive cybersecurity + Kai/Nio | Private Alpha · Authorized | [ZEN7_CYBER_CARD.md](ZEN7_CYBER_CARD.md) |
 | **Satori** | Adaptive Reasoning (`Zen 7 MoDE + Sekai + Kai/Nio + continual learning`) | Research Access | [hanzo.ai/satori](https://hanzo.ai/satori) |

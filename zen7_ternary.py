@@ -310,35 +310,34 @@ def verify_twla_w158a4_matmul(
     return y_q, max_abs_err, cosine_sim
 
 
-def mlx_ternary_smoke_check(out_features: int = 64, in_features: int = 128, seed: int = 7) -> dict[str, Any]:
-    """Lightweight MLX Metal tensor smoke check (<1 MB VRAM) for W1.58A4 dequantized matmul."""
-    import mlx.core as mx
+def ternary_smoke_check(out_features: int = 64, in_features: int = 128, seed: int = 7) -> dict[str, Any]:
+    """Pure-NumPy tensor-level smoke check for W1.58A4 packed round-trip and dequantized matmul.
 
+    Hardware Metal/CUDA/ROCm ternary kernel execution lives natively in Rust
+    (``hanzo-engine`` / ``hanzo-ml`` / ``hanzo-quant`` / Kernel DSL), not Python MLX.
+    """
     rng = np.random.default_rng(seed)
     x_np = rng.standard_normal((8, in_features)).astype(np.float32)
     w_np = rng.standard_normal((out_features, in_features)).astype(np.float32) * 0.05
 
     w_q, w_scale = quantize_ternary_catq(w_np, per_channel=True, calibrate_scale=True)
+    w_q_rt = unpack_ternary_2bit(pack_ternary_2bit(w_q), w_q.shape)
+    w_hat_np = dequantize_ternary(w_q_rt, w_scale)
+
     x_q, x_scales = quantize_activations_twla_a4(x_np, group_size=32)
     x_hat_np = dequantize_activations_twla_a4(x_q, x_scales, group_size=32)
 
     y_np, max_abs_err_np, cos_np = verify_twla_w158a4_matmul(x_np, w_np, group_size=32)
+    y_direct = x_hat_np @ w_hat_np.T
+    pack_roundtrip_err = float(np.max(np.abs(y_direct - y_np)))
 
-    # Tiny MLX matmul verifying Metal parity against NumPy dequantized W1.58A4
-    w_hat_mx = mx.array(w_q.astype(np.float32)) * mx.array(w_scale)
-    x_hat_mx = mx.array(x_hat_np)
-    y_mx = x_hat_mx @ w_hat_mx.T
-    mx.eval(y_mx)
-    y_mx_np = np.array(y_mx, dtype=np.float32)
-
-    metal_vs_numpy_err = float(np.max(np.abs(y_mx_np - y_np)))
     return {
-        "backend": "mlx_metal",
+        "backend": "numpy_reference",
         "shape": [8, in_features, out_features],
         "w158a4_vs_fp32_max_abs_err": max_abs_err_np,
         "w158a4_vs_fp32_cosine_sim": cos_np,
-        "mlx_vs_numpy_max_abs_err": metal_vs_numpy_err,
-        "non_finite_count": int(np.sum(~np.isfinite(y_mx_np))),
+        "pack_roundtrip_max_abs_err": pack_roundtrip_err,
+        "non_finite_count": int(np.sum(~np.isfinite(y_direct))),
         "measurement_scope": "tensor_level_smoke_check",
     }
 

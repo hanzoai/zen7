@@ -179,7 +179,7 @@ High-impact actions in **Zen 7 Enterprise** and **Zen 7 Cyber** (`hanzoai/cyber`
 Frontier intelligence is most valuable when users and organizations can run it privately on hardware they control:
 
 - **1-Click Offline Deployment:** **[Hanzo Desktop](https://hanzo.app)** provides one-click installation and offline execution of Zen open weights on macOS, Windows, and Linux with zero account requirement and zero cloud egress.
-- **Native OpenAI-Compatible Serving (`hanzo-engine`):** Serves MLX, GGUF, and safetensors builds locally over Metal, CUDA, and CPU with built-in HIP-0300 MCP tool routing and local AST code indexing (`< 2 min` for 100M+ tokens).
+- **Native OpenAI-Compatible Serving (`hanzo-engine`):** Serves GGUF, safetensors, and optional MLX checkpoint interchange builds locally over Metal, CUDA, ROCm, and CPU (zero Python MLX runtime) with built-in HIP-0300 MCP tool routing and local AST code indexing (`< 2 min` for 100M+ tokens).
 - **Verified Local Hardware Throughput (Apple M4 Max Metal):** Measured via `hanzo-engine` on Apple M4 Max (128 GB unified memory, `zenlm/zen7-35b-a3b-mlx-4bit`, `greedy-argmax`):
 
 | Concurrency | Decode (`128` tok) | Prefill (`512` tok) |

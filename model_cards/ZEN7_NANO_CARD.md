@@ -39,7 +39,8 @@ Designed specifically for **mobile devices, embedded systems, and in-browser (We
 | **Teacher Lineage** | Distilled from validated **Zen 7 (35B-A3B MoDE)** & **Zen 7 Mini** |
 | **License** | Apache 2.0 (Open Weights) |
 | **Parameter Tiers** | `0.6B` (ultra-edge / browser / IoT), `2B` (mobile / offline assistant), `4B` (high-capability on-device & laptop edge) |
-| **Target Surfaces** | iOS / Android mobile runtimes, embedded Linux / ARM64 SBCs, in-browser WebGPU, [Hanzo Desktop](https://hanzo.app), `hanzo-engine` |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, teacher shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Target Surfaces** | iOS / Android mobile runtimes, embedded Linux / ARM64 SBCs, in-browser WebGPU, [Hanzo Desktop](https://hanzo.app), `hanzo-engine` (MLX checkpoints strictly as optional interchange format loaded natively by `hanzo-engine` Metal; zero Python MLX runtime) |
 | **Ecosystem Scope** | Public Hanzo, Lux, and Zoo open-source ecosystems only (`0` private internal repository paths) |
 
 ---
@@ -56,7 +57,7 @@ Designed specifically for **mobile devices, embedded systems, and in-browser (We
 ## Distillation & Compression Design
 
 - **Teacher-First Discipline:** Distillation runs only after the flagship **Zen 7 (35B-A3B MoDE)** and **Zen 7 Mini** teachers pass all open-benchmark and ecosystem release gates, avoiding distilling unverified intermediate checkpoints.
-- **Logit & Trajectory Distillation:** Combines teacher logit distillation with verified HIP-0300 `<tool_call>` schemas, concise structured reasoning traces, and compact quantization-aware export (INT4 / ternary GGUF, MLX, and WebGPU packs).
+- **Logit & Trajectory Distillation (`hanzo-ml` + `hanzo-quant`):** Combines teacher logit distillation from the `hanzo-ml` pipeline with verified HIP-0300 `<tool_call>` schemas, concise structured reasoning traces, and native Rust quantization export (INT4 / ternary GGUF, optional MLX checkpoint interchange for `hanzo-engine` Metal, and WebGPU packs). Legacy Python MLX scripts are retired to `_archive/` (see the [migration table](../README.md#native-rust-stack--retired-python-mlx-migration)).
 - **Zero-Adapter Standalone Footprint:** Delivered as standalone weights requiring no external runtime adapters, while optionally pairing with `hanzo-engine` local retrieval and **Nio** policy enforcement.
 
 ---
