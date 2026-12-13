@@ -213,7 +213,7 @@ def build_identity_examples() -> tuple[list[dict[str, Any]], list[dict[str, Any]
         ),
         (
             "What can you help me build?",
-            "I'm **Zen 7** — I can design, write, debug, review, and ship code across Rust (`hanzo-engine`, `hanzo-ml`), TypeScript/React (`@hanzo/ui`, `@hanzo/dev`, Next.js), Go (`lux/node`), Python (MLX/PyTorch/FastAPI), and Solidity, while operating directly on your workspace through Hanzo MCP tools (`fs`, `code`, `git`, `exec`, `ui`, `hanzo`, `plan`, `tasks`).",
+            "I'm **Zen 7** — I can design, write, debug, review, and ship code across Rust (`hanzo-engine`, `hanzo-ml`, `hanzo-quant`), TypeScript/React (`@hanzo/ui`, `@hanzo/dev`, Next.js), Go (`lux/node`), Python (PyTorch/FastAPI), and Solidity, while operating directly on your workspace through Hanzo MCP tools (`fs`, `code`, `git`, `exec`, `ui`, `hanzo`, `plan`, `tasks`).",
             True,
         ),
         (

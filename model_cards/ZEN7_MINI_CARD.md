@@ -17,7 +17,6 @@ tags:
 - compression
 - neural-memory
 - local-ai
-- mlx
 - gguf
 ---
 
@@ -41,7 +40,8 @@ Rather than shrinking parameter count prematurely, **Zen 7 Mini retains the full
 | **Pipeline Tag** | `image-text-to-text` (333 multimodal vision tensors preserved) |
 | **Architecture** | Same **35B-A3B MoDE** sparse backbone (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid Gated DeltaNet + sparse-attention layers) + **20B** n-gram embedding table + **2B** MTP module |
 | **Compression Method** | Ternary QAT against validated Zen 7 MoDE teacher + asymmetric three-component precision budget |
-| **Target Runtimes** | `hanzo-engine` (Metal / CUDA / CPU), [Hanzo Desktop](https://hanzo.app), MLX, GGUF, DFlash block-parallel decoding, AMD Qwen4 fused kernels |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Checkpoint Formats** | GGUF + shared canonical `Q8_0` PLE, optional MLX checkpoint interchange (loaded natively by `hanzo-engine` Metal; zero Python MLX runtime), [Hanzo Desktop](https://hanzo.app) |
 
 ---
 
@@ -52,10 +52,10 @@ The Qwen4-based Zen 7 architecture contains three structurally distinct paramete
 | Component | Parameter Scale | Precision Role in Zen 7 Mini | Rationale |
 |---|---:|---|---|
 | **1. Sparse MoE Backbone (`35B-A3B`)** | ~35B total (~3B active) | **Ternary QAT** for routed/shared linear projections; higher-precision routing gates, norms, and sensitive attention projections | Eliminates the primary VRAM and decode memory-bandwidth bottleneck while preserving MoDE expert specialization |
-| **2. Per-Layer N-Gram Embedding Table (`20B`)** | ~20B sparse table | **Compact quantized / host-tiered lookup storage** (decoupled from dense GPU VRAM) | Accessed sparsely per token (`O(1)` lookup); offloading or compact quantization saves tens of gigabytes with minimal latency impact |
+| **2. Per-Layer N-Gram Embedding Table (`20B`)** | ~20B sparse table | **Shared canonical `Q8_0` PLE n-gram table** (`/data/models/ple/ple-c7311d67….gguf`, host-tiered lookup decoupled from dense GPU VRAM) | Accessed sparsely per token (`O(1)` lookup); sharing one canonical `Q8_0` PLE shard across Zen 7 tiers avoids per-variant duplication while preserving full n-gram capacity |
 | **3. Multi-Token Prediction Module (`2B` MTP)** | ~2B auxiliary head | **Higher-precision compact draft head** (BF16 / INT8 / FP8) | Small memory footprint relative to the backbone; preserving draft accuracy maximizes speculative acceptance rates (including DFlash-compatible block decoding) |
 
-In addition, **Neural Memory** banks mounted at inference time support compact ternary representation alongside full-precision metadata verification so local users can compose multiple domain **Neural Patches** within laptop memory limits.
+In addition, **Neural Memory** banks (`EngramEdit` / `MoDE`) and **per-expert BF16-sourced adapters** ($y_e = Q(W_e)x + s_e B_e (A_e x)$) mounted at inference time compose cleanly alongside quantized ternary weights in `hanzo-engine` (`hanzo-ml` / `hanzo-quant` / Kernel DSL) without dequantizing the backbone. All legacy Python MLX training/quant/serving scripts are retired to `_archive/` (see the [migration table](../README.md#native-rust-stack--retired-python-mlx-migration)).
 
 ---
 

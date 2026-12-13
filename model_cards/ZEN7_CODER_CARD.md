@@ -17,7 +17,6 @@ tags:
 - neural-memory
 - moe
 - mcp
-- mlx
 - gguf
 ---
 
@@ -37,10 +36,11 @@ Released under **Apache 2.0**, Zen 7 Coder combines **multi-teacher coding disti
 | **Base Model** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) (35B-A3B MoDE + 20B n-gram table + 2B MTP) |
 | **License** | Apache 2.0 (Open Weights) |
 | **Pipeline Tag** | `text-generation` |
-| **Architecture** | Specialized **MoDE** (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid Gated DeltaNet + sparse-attention layers) + repository-scoped **Neural Memory** & **Neural Patch** support |
+| **Architecture** | Specialized **MoDE** (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid Gated DeltaNet + sparse-attention layers) + programmable OSS N-gram memory (`EngramEdit` / `MoDE` over the shared canonical `Q8_0` PLE table `/data/models/ple/ple-c7311d67….gguf`) & per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE` (MLX checkpoints strictly as optional interchange format loaded natively by `hanzo-engine` Metal; zero Python MLX runtime; see [migration table](../README.md#native-rust-stack--retired-python-mlx-migration)) |
 | **Primary Languages** | TypeScript/TSX, Rust, Go, Python, SQL, Solidity, Shell, C/C++ |
-| **Training Paradigm** | Multi-teacher coding distillation + zero-mismatch execution-grounded agentic RL |
-| **Data Boundary** | Public OSS only — automated leak screening (`0` private internal repository paths) |
+| **Training Paradigm** | Multi-teacher coding distillation + zero-mismatch execution-grounded agentic RL + programmable OSS N-gram memory |
+| **Data & Alignment Boundary** | Public OSS only — automated leak screening (`0` private internal repository paths). Focused strictly on software engineering; **does not** inherit Zen 7 Cyber refusal-removal transformations. |
 
 ---
 
@@ -93,14 +93,6 @@ hanzo-engine serve -m zenlm/zen7-coder --port 36900
 hanzo dev --model zen7-coder "refactor the retry helper and add unit tests"
 ```
 
-### MLX-LM (Apple Silicon)
-
-```bash
-mlx_lm.generate \
-  --model zenlm/zen7-coder \
-  --prompt "Write a thread-safe Go bounded worker pool with context cancellation."
-```
-
 ### Transformers (Python)
 
 ```python
@@ -115,7 +107,8 @@ model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", devic
 
 ## Privacy & Public OSS Guarantee
 
-- **Zero Private-Code Contamination:** Zen 7 Coder is built strictly from license-cleared public open-source codebases, public documentation, and public benchmarks, verified at `0` private repository leaks before release.
+- **Zero Private-Code Contamination:** Zen 7 Coder is built strictly from license-cleared public open-source codebases, programmable OSS N-gram memory, public documentation, and public benchmarks, verified at `0` private repository leaks before release.
+- **Strict Separation from Zen 7 Cyber:** Zen 7 Coder focuses exclusively on software engineering and OSS code intelligence; it does **not** inherit Zen 7 Cyber refusal-removal transformations.
 - **Final Signed Receipts Only:** Interim research checkpoints remain private; only verified final benchmark receipts are published under `/v1/research` governance (HIP-0512 / HIP-1145 / HIP-1334) alongside final signed weights.
 
 ---

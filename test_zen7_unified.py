@@ -1,14 +1,13 @@
 """Comprehensive unit & integration test suite for the unified Zen 7 research architecture.
 
 Covers all 5 modules:
-  1. ``zen7_ternary.py`` (CAT-Q W1.58 + 2-bit packing + TWLA A4 + Qwen4-35B-A3B footprint + tiny MLX check)
+  1. ``zen7_ternary.py`` (CAT-Q W1.58 + 2-bit packing + TWLA A4 + Qwen4-35B-A3B footprint + pure-NumPy smoke check)
   2. ``zen7_adaptive.py`` (AdaptiveHaltingHead + AdaptiveRecurrenceController + PerPassKvCacheCompressor)
   3. ``zen7_align.py`` (Refusal direction + calibrated projection + CalibratedRefusalBenchmark vs naive abliteration)
   4. ``enso_router.py`` (Dynamic routing across short/hard/128K/4M/10M/low-RAM + hanzod live/offline discovery)
   5. ``run_zen7_factorial_loop.py`` (Closed-loop evidence_gate + real Go hanzo-research-loop Ed25519 ledger + mock hanzod promote/rollback)
 
-Safe to run concurrently alongside 35B Metal training: uses CPU/NumPy plus a
-<1 MB MLX Metal tensor smoke check.
+Safe to run concurrently alongside 35B Rust/Metal training: pure CPU/NumPy with zero Python MLX runtime dependency.
 """
 
 from __future__ import annotations
@@ -191,10 +190,11 @@ class TestZen7Ternary(unittest.TestCase):
         # Routed experts achieve ~7.87x compression vs BF16
         self.assertGreater(fp["routed_expert_compression"]["compression_ratio_vs_bf16"], 7.5)
 
-    def test_mlx_lightweight_metal_smoke(self) -> None:
-        res = zt.mlx_ternary_smoke_check(out_features=32, in_features=64, seed=11)
+    def test_ternary_smoke_check(self) -> None:
+        res = zt.ternary_smoke_check(out_features=32, in_features=64, seed=11)
+        self.assertEqual(res["backend"], "numpy_reference")
         self.assertEqual(res["non_finite_count"], 0)
-        self.assertLess(res["mlx_vs_numpy_max_abs_err"], 1e-4)
+        self.assertLess(res["pack_roundtrip_max_abs_err"], 1e-6)
         self.assertGreater(res["w158a4_vs_fp32_cosine_sim"], 0.80)
 
 

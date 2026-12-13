@@ -71,7 +71,7 @@ Measured via `hanzo-engine` on Apple M4 Max (128 GB unified memory, native Metal
 
 - **Canonical Full Precision (BF16 Safetensors):** `113.71 GB` (all 333 multimodal vision tensors intact)
 - **GGUF Suite (`zenlm/zen7-35b-a3b-GGUF`):** `Q2_K` (`13.46 GB`), `Q3_K_M` (`17.39 GB`), `Q4_K_M` (`21.98 GB`), `Q6_K` (`29.53 GB`), `Q8_0` (`38.22 GB`), plus `mmproj`
-- **Apple Silicon MLX Suite:** 2-bit, 3-bit, 4-bit (recommended), 6-bit, and 8-bit builds preserving all 333 vision tensors in `model-vision.safetensors`
+- **Apple Silicon MLX Suite *(Optional Checkpoint Interchange)*:** 2-bit, 3-bit, 4-bit (recommended), 6-bit, and 8-bit checkpoint builds loaded natively via `hanzo-engine` Metal (zero Python MLX runtime), preserving all 333 vision tensors in `model-vision.safetensors`
 - **Upcoming Compression Tiers:** **Zen 7 Mini** (35B-A3B ternary QAT with three-component precision across the 35B backbone, 20B n-gram table, and 2B MTP head) followed downstream by **Zen 7 Nano** (`0.6B–4B`).
 
 ---

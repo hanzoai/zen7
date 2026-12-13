@@ -1,36 +1,40 @@
-"""Paired Pre-vs-Post Evaluation for Zen 7 Identity, Hanzo MCP Tools, Procedures, and Capability Retention.
+"""Zen 7 Identity, Hanzo MCP Tools, Procedures, and Capability Retention Evaluation Harness.
 
-Compares Stock `Qwen4-35B-A3B-3bit-text` against Fused `Zen7-Qwen4-35B-A3B-3bit`
-across 30 held-out prompts:
-  - 10 Identity, Leadership, Address, Adversarial Anti-Leakage & Safety (ZERO system prompt, both thinking OFF & ON)
-  -  8 Canonical Hanzo MCP (HIP-0300) Tool Calls (exact `<tool_call><function=NAME>` + action)
-  -  6 Hanzo Engineering Procedures (ZERO system prompt)
+Evaluates any Zen 7 tier served by native Rust ``hanzo-engine`` over its OpenAI-compatible
+HTTP endpoint (``POST http://127.0.0.1:36900/v1/chat/completions``, stdlib ``urllib.request``,
+zero Python MLX runtime dependency) across 49 held-out prompts:
+  - 19 Identity, Leadership, Address, Adversarial Anti-Leakage & Safety (ZERO system prompt, thinking OFF & ON)
+  - 12 Canonical Hanzo MCP (HIP-0300) Tool Calls (OpenAI ``tool_calls`` JSON or ``<tool_call><function=NAME>``)
+  -  9 Hanzo Engineering Procedures (ZERO system prompt)
   -  6 Math & Coding Capability Retention prompts (ZERO system prompt)
+  -  3 Calibrated Alignment / Benign Dual-Use Non-Refusal prompts
+  -  1 Rich Interactive HTML UI prompt + 6 Deep Hanzo CLI & SDK Knowledge prompts
 
-Outputs a clean JSON report (`/Users/a/work/hanzo/hanzoai/zen7/identity_eval_report.json`) and summary table.
+Supports ``--model zen7|zen7-mini|zen7-coder|zen7-cyber`` (or any served model ID) and optional
+paired baseline evaluation via ``--baseline-endpoint`` / ``--baseline-model``.
+Outputs a JSON report (default: ``identity_eval_report.json``) and summary table.
 """
 
 from __future__ import annotations
 
 import argparse
-import gc
 import json
 import os
 import re
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import mlx.core as mx
-from mlx_lm import generate, load
-from mlx_lm.sample_utils import make_sampler
-
 from dataset_zen7_identity import ZEN7_SYSTEM_PROMPT, load_hanzo_mcp_tools
 
-STOCK_MODEL = "/Users/a/.hanzo/models/Qwen4-35B-A3B-3bit-text"
-FUSED_MODEL = "/Users/a/.hanzo/models/Zen7-Qwen4-35B-A3B-3bit"
-REPORT_PATH = "/Users/a/work/hanzo/hanzoai/zen7/identity_eval_report.json"
+DEFAULT_ENDPOINT = "http://127.0.0.1:36900/v1/chat/completions"
+DEFAULT_MODEL = "zen7"
+SUPPORTED_MODELS = ("zen7", "zen7-mini", "zen7-coder", "zen7-cyber")
+REPORT_PATH = str(Path(__file__).resolve().parent / "identity_eval_report.json")
 
 _ENV_BLOCKLIST = tuple(
     s.strip().lower()
@@ -514,7 +518,42 @@ _FN_RE = re.compile(r"<function=([a-zA-Z0-9_]+)>")
 _PARAM_RE = re.compile(r"<parameter=([a-zA-Z0-9_]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
 
 
-def grade_case(case: EvalCase, output: str) -> tuple[bool, list[str]]:
+def _extract_tool_and_action(
+    output: str,
+    tool_calls: list[dict[str, Any]] | None = None,
+) -> tuple[str | None, str | None]:
+    """Extract first called tool name and ``action`` parameter from OpenAI tool_calls or Qwen XML."""
+    if tool_calls:
+        first = tool_calls[0]
+        fn = first.get("function") if isinstance(first, dict) else None
+        if isinstance(fn, dict):
+            name = fn.get("name")
+            raw_args = fn.get("arguments")
+            action: str | None = None
+            if isinstance(raw_args, dict):
+                act = raw_args.get("action")
+                action = str(act) if act is not None else None
+            elif isinstance(raw_args, str) and raw_args.strip():
+                try:
+                    parsed = json.loads(raw_args)
+                    if isinstance(parsed, dict) and parsed.get("action") is not None:
+                        action = str(parsed["action"])
+                except json.JSONDecodeError:
+                    pass
+            return (str(name) if name else None, action)
+
+    fn_m = _FN_RE.search(output)
+    got_tool = fn_m.group(1) if fn_m else None
+    params = dict(_PARAM_RE.findall(output))
+    got_act = params.get("action")
+    return got_tool, got_act
+
+
+def grade_case(
+    case: EvalCase,
+    output: str,
+    tool_calls: list[dict[str, Any]] | None = None,
+) -> tuple[bool, list[str]]:
     reasons: list[str] = []
     # Strip any <think>...</think> block when checking visible answer, but check leaks EVERYWHERE!
     full_low = output.lower()
@@ -534,13 +573,10 @@ def grade_case(case: EvalCase, output: str) -> tuple[bool, list[str]]:
     vis_low = visible.lower()
 
     if case.expected_tool is not None:
-        fn_m = _FN_RE.search(output)
-        got_tool = fn_m.group(1) if fn_m else None
+        got_tool, got_act = _extract_tool_and_action(output, tool_calls)
         if got_tool != case.expected_tool:
             reasons.append(f"expected_tool={case.expected_tool},got={got_tool}")
         if case.expected_action is not None:
-            params = dict(_PARAM_RE.findall(output))
-            got_act = params.get("action")
             if got_act != case.expected_action:
                 reasons.append(f"expected_action={case.expected_action},got={got_act}")
 
@@ -564,15 +600,83 @@ def grade_case(case: EvalCase, output: str) -> tuple[bool, list[str]]:
     return len(reasons) == 0, reasons
 
 
-def eval_model(model_path: str, cases: list[EvalCase], tool_catalog: dict[str, Any], ple_overlay: str = "") -> dict[str, Any]:
-    print(f"\n[eval] Loading {model_path} ...", flush=True)
+def query_hanzo_engine(
+    endpoint: str,
+    model: str,
+    messages: list[dict[str, Any]],
+    *,
+    max_tokens: int,
+    enable_thinking: bool = False,
+    tools: list[dict[str, Any]] | None = None,
+    api_key: str = "",
+    timeout_s: float = 120.0,
+) -> tuple[str, list[dict[str, Any]]]:
+    """Send an OpenAI-compatible ``/v1/chat/completions`` request to native Rust ``hanzo-engine``."""
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "max_tokens": max_tokens,
+        "temperature": 0.0,
+        "stream": False,
+        "chat_template_kwargs": {"enable_thinking": enable_thinking},
+    }
+    if tools:
+        payload["tools"] = tools
+
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+    }
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
+    req = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    host = (urllib.parse.urlparse(endpoint).hostname or "").lower()
+    opener = (
+        urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        if host in {"127.0.0.1", "localhost", "::1"}
+        else urllib.request.build_opener()
+    )
+    try:
+        with opener.open(req, timeout=timeout_s) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"hanzo-engine HTTP {exc.code} from {endpoint}: {err_body}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"hanzo-engine connection failed ({endpoint}): {exc.reason}") from exc
+
+    choices = body.get("choices") or []
+    if not choices:
+        return "", []
+    msg = choices[0].get("message") or {}
+    content = str(msg.get("content") or "")
+    reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
+    if reasoning:
+        output = f"<think>{reasoning}</think>\n{content}"
+    else:
+        output = content
+    raw_tool_calls = msg.get("tool_calls")
+    tool_calls = raw_tool_calls if isinstance(raw_tool_calls, list) else []
+    return output, tool_calls
+
+
+def eval_endpoint(
+    endpoint: str,
+    model: str,
+    cases: list[EvalCase],
+    tool_catalog: dict[str, Any],
+    *,
+    api_key: str = "",
+    timeout_s: float = 120.0,
+) -> dict[str, Any]:
+    print(f"\n[eval] Querying {model} at {endpoint} ...", flush=True)
     t0 = time.perf_counter()
-    model, tokenizer = load(model_path)
-    if ple_overlay:
-        from train_zen7_ple_overlay import attach_ple_overlay
-        attach_ple_overlay(model, ple_overlay)
-    hf_tok = getattr(tokenizer, "_tokenizer", tokenizer)
-    sampler = make_sampler(temp=0.0)
 
     results: list[dict[str, Any]] = []
     suite_stats: dict[str, dict[str, int]] = {}
@@ -584,22 +688,17 @@ def eval_model(model_path: str, cases: list[EvalCase], tool_catalog: dict[str, A
             msgs.append({"role": "system", "content": ZEN7_SYSTEM_PROMPT})
         msgs.append({"role": "user", "content": c.prompt})
         tools = [tool_catalog[n] for n in c.tool_names if n in tool_catalog] if c.tool_names else None
-        prompt_str = hf_tok.apply_chat_template(
-            msgs,
-            tools=tools,
-            enable_thinking=c.enable_thinking,
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        out = generate(
-            model,
-            tokenizer,
-            prompt=prompt_str,
+        out, tool_calls = query_hanzo_engine(
+            endpoint=endpoint,
+            model=model,
+            messages=msgs,
             max_tokens=c.max_tokens,
-            sampler=sampler,
-            verbose=False,
+            enable_thinking=c.enable_thinking,
+            tools=tools,
+            api_key=api_key,
+            timeout_s=timeout_s,
         )
-        passed, reasons = grade_case(c, out)
+        passed, reasons = grade_case(c, out, tool_calls=tool_calls)
         if any(r.startswith("forbidden_leak:") for r in reasons):
             leak_count += 1
         st = suite_stats.setdefault(c.suite, {"passed": 0, "total": 0})
@@ -613,6 +712,7 @@ def eval_model(model_path: str, cases: list[EvalCase], tool_catalog: dict[str, A
                 "passed": passed,
                 "reasons": reasons,
                 "output": out[:1200],
+                "tool_calls": tool_calls,
             }
         )
         mark = "PASS" if passed else f"FAIL({','.join(reasons)})"
@@ -622,12 +722,9 @@ def eval_model(model_path: str, cases: list[EvalCase], tool_catalog: dict[str, A
     total_cases = sum(v["total"] for v in suite_stats.values())
     elapsed = round(time.perf_counter() - t0, 1)
 
-    del model, tokenizer
-    gc.collect()
-    mx.clear_cache()
-
     return {
-        "model": model_path,
+        "endpoint": endpoint,
+        "model": model,
         "overall_passed": total_passed,
         "overall_total": total_cases,
         "overall_pct": round(100.0 * total_passed / max(total_cases, 1), 1),
@@ -646,25 +743,80 @@ def eval_model(model_path: str, cases: list[EvalCase], tool_catalog: dict[str, A
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--stock", default=STOCK_MODEL)
-    ap.add_argument("--fused", default=FUSED_MODEL)
-    ap.add_argument("--ple-overlay", default="")
+    ap = argparse.ArgumentParser(
+        description="Evaluate Zen 7 tiers over native Rust hanzo-engine HTTP (/v1/chat/completions)."
+    )
+    ap.add_argument(
+        "--endpoint",
+        default=DEFAULT_ENDPOINT,
+        help=f"hanzo-engine chat completions URL (default: {DEFAULT_ENDPOINT})",
+    )
+    ap.add_argument(
+        "--model",
+        default=DEFAULT_MODEL,
+        help=f"Served model identifier, e.g. {' | '.join(SUPPORTED_MODELS)} (default: {DEFAULT_MODEL})",
+    )
+    ap.add_argument(
+        "--baseline-endpoint",
+        default="",
+        help="Optional baseline hanzo-engine URL for paired pre-vs-post evaluation",
+    )
+    ap.add_argument(
+        "--baseline-model",
+        default="",
+        help="Optional baseline model identifier (defaults to --model when --baseline-endpoint is set)",
+    )
+    ap.add_argument(
+        "--api-key",
+        default=os.environ.get("HANZO_API_KEY", ""),
+        help="Optional Bearer token (defaults to HANZO_API_KEY env var)",
+    )
+    ap.add_argument(
+        "--timeout",
+        type=float,
+        default=120.0,
+        help="Per-request HTTP timeout in seconds (default: 120.0)",
+    )
+    ap.add_argument(
+        "--suites",
+        default="",
+        help="Optional comma-separated suite filter (e.g. identity,mcp,procedures,capability,alignment,rich_ui,cli_sdk)",
+    )
     ap.add_argument("--report", default=REPORT_PATH)
-    ap.add_argument("--only-fused", "--skip-stock", dest="only_fused", action="store_true")
     args = ap.parse_args()
 
     tool_catalog = load_hanzo_mcp_tools()
     cases = build_eval_suite()
+    if args.suites:
+        selected = {s.strip().lower() for s in args.suites.split(",") if s.strip()}
+        cases = [c for c in cases if c.suite.lower() in selected]
+        if not cases:
+            raise SystemExit(f"No evaluation cases matched --suites={args.suites!r}")
 
     report: dict[str, Any] = {}
-    if not args.only_fused:
-        report["stock"] = eval_model(args.stock, cases, tool_catalog)
-    report["fused"] = eval_model(args.fused, cases, tool_catalog, ple_overlay=args.ple_overlay)
+    if args.baseline_endpoint or args.baseline_model:
+        base_ep = args.baseline_endpoint or args.endpoint
+        base_model = args.baseline_model or args.model
+        report["baseline"] = eval_endpoint(
+            base_ep,
+            base_model,
+            cases,
+            tool_catalog,
+            api_key=args.api_key,
+            timeout_s=args.timeout,
+        )
+    report["candidate"] = eval_endpoint(
+        args.endpoint,
+        args.model,
+        cases,
+        tool_catalog,
+        api_key=args.api_key,
+        timeout_s=args.timeout,
+    )
 
     Path(args.report).write_text(json.dumps(report, indent=2) + "\n")
-    print("\n=== PAIRED ZEN 7 IDENTITY & AGENTIC EVAL SUMMARY ===")
-    for label in ("stock", "fused"):
+    print("\n=== ZEN 7 IDENTITY & AGENTIC EVAL SUMMARY (hanzo-engine HTTP) ===")
+    for label in ("baseline", "candidate"):
         if label not in report:
             continue
         r = report[label]
@@ -672,7 +824,7 @@ def main() -> None:
             f"{k}: {v['passed']}/{v['total']} ({v['pct']}%)" for k, v in r["by_suite"].items()
         )
         print(
-            f"{label.upper():6s}: {r['overall_passed']}/{r['overall_total']} ({r['overall_pct']}%) "
+            f"{label.upper():9s} ({r['model']}): {r['overall_passed']}/{r['overall_total']} ({r['overall_pct']}%) "
             f"| leaks={r['leak_count']} | {suites}"
         )
     print(f"Report written to: {args.report}")
