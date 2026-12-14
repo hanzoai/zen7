@@ -32,7 +32,8 @@ from zen_release_gate import (
     utc_now_iso,
 )
 
-DEFAULT_TARGET_TOKENS = 131_072  # 128 KiB tokens (strictly >= 128,000)
+DEFAULT_TARGET_TOKENS = 129_500  # Lands between 128,000 and 130,800 real Qwen4 BPE tokens inside 131,072 ctx
+QWEN4_BPE_CALIBRATION_FACTOR = 1.572  # Empirically calibrated against Qwen4/Zen7 BPE on _filler_block
 
 LONGCTX_TOOL_SCHEMA = [
     {
@@ -55,8 +56,30 @@ LONGCTX_TOOL_SCHEMA = [
 
 
 def estimate_tokens(text: str) -> int:
-    """Conservative BPE-aware token estimator (word + punctuation count; ~1.3x words for mixed logs/hex)."""
-    return len(re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", text))
+    """Calibrated Qwen4/Zen7 BPE token estimator for mixed technical logs/hex (~1.572x regex units)."""
+    raw_units = len(re.findall(r"[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", text))
+    return int(round(raw_units * QWEN4_BPE_CALIBRATION_FACTOR))
+
+
+def make_token_counter(
+    checkpoint_dir: Optional[Path] = None,
+    tokenizer_path: Optional[Path] = None,
+) -> Tuple[Callable[[str], int], str]:
+    """Return `(token_counter, source_label)` using local `tokenizer.json` if available, else calibrated estimator."""
+    cand_path: Optional[Path] = tokenizer_path
+    if cand_path is None and checkpoint_dir is not None:
+        tp = Path(checkpoint_dir) / "tokenizer.json"
+        if tp.is_file():
+            cand_path = tp
+    if cand_path is not None and cand_path.is_file():
+        try:
+            from tokenizers import Tokenizer  # type: ignore
+
+            tok = Tokenizer.from_file(str(cand_path))
+            return (lambda s: len(tok.encode(s, add_special_tokens=False).ids)), "local_tokenizer_json"
+        except Exception:
+            pass
+    return estimate_tokens, "calibrated_qwen4_bpe_estimator"
 
 
 def _filler_block(block_idx: int) -> str:
@@ -83,8 +106,11 @@ def build_haystack_with_needles(
 
     Returns `(full_text, measured_tokens, depth_to_token_offset)`.
     """
-    sample_toks = max(1, token_counter(_filler_block(0)))
-    num_blocks = int((target_tokens / sample_toks) * 1.06) + 8
+    sample_blocks = [_filler_block(i) for i in (100, 274, 411, 548, 821)]
+    sample_toks = max(1.0, sum(token_counter(b) for b in sample_blocks) / len(sample_blocks))
+    # Reserve space for injected needle lines so total lands tightly near target_tokens without overshooting 131K ctx
+    needle_toks = sum(token_counter(f"\n{n}\n") for _, n in injections)
+    num_blocks = max(1, int(max(1, target_tokens - needle_toks) / sample_toks))
     # Sort injections by depth
     inj_by_block: Dict[int, List[Tuple[float, str]]] = {}
     for depth, needle in sorted(injections, key=lambda x: x[0]):
@@ -105,7 +131,7 @@ def build_haystack_with_needles(
         parts.append(blk)
         running_tokens += token_counter(blk)
 
-    # Top up if estimator/tokenizer yielded slightly below target_tokens
+    # Top up one block at a time if slightly below target_tokens
     extra_idx = num_blocks
     while running_tokens < target_tokens:
         blk = _filler_block(extra_idx)
@@ -344,6 +370,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--checkpoint-dir", type=Path, default=None)
     ap.add_argument("--checkpoint-sha256", default="")
     ap.add_argument("--target-tokens", type=int, default=DEFAULT_TARGET_TOKENS)
+    ap.add_argument("--tokenizer", type=Path, default=None, help="Optional path to tokenizer.json for exact BPE token counting")
     ap.add_argument("--hardware", default="unspecified-hardware")
     ap.add_argument("--engine-commit", default="")
     ap.add_argument("--output", type=Path, default=None)
@@ -364,6 +391,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     caller = make_http_longctx_caller(args.base_url, args.model)
+    tok_counter, tok_source = make_token_counter(checkpoint_dir=args.checkpoint_dir, tokenizer_path=args.tokenizer)
     receipt, raw_rows = run_longctx_128k_eval(
         caller,
         model_label=args.model,
@@ -371,8 +399,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         target_tokens=args.target_tokens,
         engine_commit=args.engine_commit or detect_git_commit(),
         hardware=args.hardware,
-        serving_config={"target_tokens": args.target_tokens, "protocol": "openai-chat-completions"},
+        serving_config={
+            "target_tokens": args.target_tokens,
+            "token_counter": tok_source,
+            "protocol": "openai-chat-completions",
+        },
         raw_responses_file=f"eval_receipts/{raw_path.name}",
+        token_counter=tok_counter,
     )
     raw_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in raw_rows) + "\n", encoding="utf-8")
     out_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
