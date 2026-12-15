@@ -39,6 +39,56 @@ fn canonical_references_manifest_passes_and_covers_12_baselines() {
     assert_eq!(jason.status, ReferenceStatus::PendingMirror);
     assert!(jason.commit_sha.is_none());
     assert!(jason.checkpoint_sha256.is_none());
+    assert!(jason.index_sha256.is_none());
+    assert!(jason.shard_sha256s.is_none());
+    assert!(jason.artifact_manifest_sha256.is_none());
+
+    // Sharded NVFP4 entries carry their safetensors index digest in index_sha256
+    // (retained in checkpoint_sha256 for backwards compatibility), while full
+    // shard payload verification remains explicitly null/pending.
+    for id in [
+        "qwen4-35b-a3b-nvfp4",
+        "zen7-original-nvfp4",
+        "zen7-v7.1-nvfp4",
+        "zen7-coder-nvfp4",
+        "zen7-cyber-nvfp4",
+    ] {
+        let entry = manifest
+            .references
+            .iter()
+            .find(|r| r.id == id)
+            .unwrap_or_else(|| panic!("missing reference {id}"));
+        assert!(
+            entry.index_sha256.is_some(),
+            "{id} must populate index_sha256"
+        );
+        assert_eq!(
+            entry.index_sha256, entry.checkpoint_sha256,
+            "{id} index_sha256 must match legacy checkpoint_sha256 index digest"
+        );
+        assert!(
+            entry.shard_sha256s.is_none(),
+            "{id} shard_sha256s must remain null until full payload verification"
+        );
+        assert!(
+            entry.artifact_manifest_sha256.is_none(),
+            "{id} artifact_manifest_sha256 must remain null until full payload verification"
+        );
+    }
+
+    // Single-file GGUF checkpoints pin their full GGUF payload in checkpoint_sha256
+    // and have no safetensors index_sha256.
+    for id in ["zen7-mini-pq2-0", "zen7-mini-ptq1-0-qat"] {
+        let entry = manifest
+            .references
+            .iter()
+            .find(|r| r.id == id)
+            .unwrap_or_else(|| panic!("missing reference {id}"));
+        assert!(entry.checkpoint_sha256.is_some());
+        assert!(entry.index_sha256.is_none());
+        assert!(entry.shard_sha256s.is_none());
+        assert!(entry.artifact_manifest_sha256.is_none());
+    }
 }
 
 #[test]

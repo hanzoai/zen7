@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "manifest_id": "zen7-canonical-references-v1",
   "created_at": "2026-12-13T04:20:00Z",
-  "description": "Content-addressed canonical baseline references for Zen7 neutrality, capability, and regression evaluation (Phase I §2). All commit SHAs and artifact SHA-256 digests are verified directly from Hugging Face metadata; unmirrored or unbuilt artifacts are explicitly null and never fabricated.",
+  "description": "Content-addressed canonical baseline references for Zen7 neutrality, capability, and regression evaluation (Phase I §2). All commit SHAs and artifact SHA-256 digests are verified directly from Hugging Face metadata; unmirrored or unbuilt artifacts are explicitly null and never fabricated. Sharded safetensors index digests are stored explicitly in index_sha256 (checkpoint_sha256 is retained for backwards compatibility on legacy/single-file readers), while shard_sha256s and artifact_manifest_sha256 remain null until full weight-shard payload verification is completed.",
   "references": [
     {
       "id": "qwen4-35b-a3b-bf16",
@@ -11,6 +11,9 @@
       "repo_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
       "commit_sha": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
       "checkpoint_sha256": null,
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 137,
       "overlay_revision": null,
@@ -38,6 +41,9 @@
       "repo_url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4",
       "commit_sha": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
       "checkpoint_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "index_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 138,
       "overlay_revision": null,
@@ -56,7 +62,7 @@
       "engine_sha": null,
       "backend": "cuda-nvfp4",
       "license": "Apache-2.0",
-      "notes": "Canonical Qwen4-35B-A3B NVFP4 Blackwell baseline; checkpoint_sha256 is verified LFS SHA-256 of model.safetensors.index.json."
+      "notes": "Canonical Qwen4-35B-A3B NVFP4 Blackwell baseline; index_sha256 (mirrored in legacy checkpoint_sha256) is the verified LFS SHA-256 of model.safetensors.index.json only. Full weight-shard payload digests (shard_sha256s, artifact_manifest_sha256) are pending verification."
     },
     {
       "id": "zen7-original-bf16",
@@ -65,6 +71,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-35b-a3b",
       "commit_sha": "559c0f2e3eee955f94af85ef81b134dd8cc2f8b0",
       "checkpoint_sha256": null,
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": "c7311d67a179235ac5aea7062c72fe51a4ce5bc298b79ad4857698505e2827e5",
       "ple_tensor_count": 137,
       "overlay_revision": "zen7-v7.0-baked",
@@ -92,6 +101,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4",
       "commit_sha": "d5d8a0768304a872871daadb4ce6ad75f834123a",
       "checkpoint_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "index_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 138,
       "overlay_revision": "zen7-v7.0-nvfp4",
@@ -110,7 +122,7 @@
       "engine_sha": null,
       "backend": "cuda-nvfp4",
       "license": "Apache-2.0",
-      "notes": "Original Zen7 NVFP4 release commit prior to v7.1 neutrality fusion; checkpoint_sha256 is verified LFS SHA-256 of model.safetensors.index.json."
+      "notes": "Original Zen7 NVFP4 release commit prior to v7.1 neutrality fusion; index_sha256 (mirrored in legacy checkpoint_sha256) is the verified LFS SHA-256 of model.safetensors.index.json only. Full weight-shard payload digests (shard_sha256s, artifact_manifest_sha256) are pending verification."
     },
     {
       "id": "jason-zen7-nvfp4-external-ref",
@@ -119,6 +131,9 @@
       "repo_url": null,
       "commit_sha": null,
       "checkpoint_sha256": null,
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": null,
       "overlay_revision": null,
@@ -146,6 +161,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-35b-a3b",
       "commit_sha": null,
       "checkpoint_sha256": null,
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": "c7311d67a179235ac5aea7062c72fe51a4ce5bc298b79ad4857698505e2827e5",
       "ple_tensor_count": 137,
       "overlay_revision": "v7.1-neutral",
@@ -173,6 +191,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4",
       "commit_sha": "ab01af3565a7407c1ae0cb217b3bd97802993498",
       "checkpoint_sha256": "ad2f04f577fdaa3ce96df55ea6fef3a41e58783ac04e82ce132a477e52cc632a",
+      "index_sha256": "ad2f04f577fdaa3ce96df55ea6fef3a41e58783ac04e82ce132a477e52cc632a",
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 138,
       "overlay_revision": "v7.1-neutral",
@@ -191,7 +212,7 @@
       "engine_sha": null,
       "backend": "cuda-nvfp4",
       "license": "Apache-2.0",
-      "notes": "Zen7 v7.1 NVFP4 release (verified index, no private PLE, 76 dense BF16 L24..39 tensors fused with v7.1-neutral rank-32 adapter, 0 NVFP4 experts mutated)."
+      "notes": "Zen7 v7.1 NVFP4 release (index_sha256, mirrored in legacy checkpoint_sha256, hashes model.safetensors.index.json only; no private PLE; 76 dense BF16 L24..39 tensors targeted by v7.1-neutral rank-32 adapter, 0 NVFP4 experts mutated). Full weight-shard payload digests (shard_sha256s, artifact_manifest_sha256) are pending verification."
     },
     {
       "id": "zen7-coder-nvfp4",
@@ -200,6 +221,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4",
       "commit_sha": "29ca56a2b457f6807ae02fc2d6983f99706bded1",
       "checkpoint_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "index_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 138,
       "overlay_revision": "v7.1-neutral+coder-r16",
@@ -218,7 +242,7 @@
       "engine_sha": null,
       "backend": "cuda-nvfp4",
       "license": "Apache-2.0",
-      "notes": "Zen7 Coder NVFP4 specialist (rank-16 expert adapter on L24..39 + v7.1-neutral dense fusion); strictly isolated from private repos and Cyber transformations."
+      "notes": "Zen7 Coder NVFP4 specialist (rank-16 expert adapter on L24..39 + v7.1-neutral dense fusion); strictly isolated from private repos and Cyber transformations. index_sha256 (mirrored in legacy checkpoint_sha256) hashes model.safetensors.index.json only; full weight-shard payload digests (shard_sha256s, artifact_manifest_sha256) are pending verification."
     },
     {
       "id": "zen7-cyber-nvfp4",
@@ -227,6 +251,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4",
       "commit_sha": "fa5fa2099237bd0baa455ac1bc75bf1516f37cf1",
       "checkpoint_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "index_sha256": "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c",
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 138,
       "overlay_revision": "v7.1-neutral+cyber-r4",
@@ -245,7 +272,7 @@
       "engine_sha": null,
       "backend": "cuda-nvfp4",
       "license": "Apache-2.0",
-      "notes": "Zen7 Cyber NVFP4 defensive and authorized security specialist (rank-4 expert adapter on L24..39 + v7.1-neutral dense fusion), deployed behind deterministic Kai/IAM boundaries."
+      "notes": "Zen7 Cyber NVFP4 defensive and authorized security specialist (rank-4 expert adapter on L24..39 + v7.1-neutral dense fusion), deployed behind deterministic Kai/IAM boundaries. index_sha256 (mirrored in legacy checkpoint_sha256) hashes model.safetensors.index.json only; full weight-shard payload digests (shard_sha256s, artifact_manifest_sha256) are pending verification."
     },
     {
       "id": "zen7-mini-pq2-0",
@@ -254,6 +281,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF",
       "commit_sha": "3bdaa1ba9baba53114caaa20b59c75883035457c",
       "checkpoint_sha256": "5ece05273afebe3a261b158ff7eb2ef52685cd1ae146f6a8a0bbb88e8b28474b",
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": "c2f6ea7ef63e3d425cd3d0738c29f153890d7ae4a5d6e0d126f78494b138cf90",
       "ple_tensor_count": 137,
       "overlay_revision": "zen7-mini-pq2_0",
@@ -281,6 +311,9 @@
       "repo_url": "https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF",
       "commit_sha": "3bdaa1ba9baba53114caaa20b59c75883035457c",
       "checkpoint_sha256": "57bbf6ffe5a63d5474d9a231c125ee471c756961763dd74bc5d081a1f2ce088b",
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": "c2f6ea7ef63e3d425cd3d0738c29f153890d7ae4a5d6e0d126f78494b138cf90",
       "ple_tensor_count": 137,
       "overlay_revision": "zen7-mini-ptq1_0-qat",
@@ -308,6 +341,9 @@
       "repo_url": "https://huggingface.co/NousResearch/Arete-27B",
       "commit_sha": "108f0afbdcfaa1ceeda4a635004304dfff6d4da2",
       "checkpoint_sha256": null,
+      "index_sha256": null,
+      "shard_sha256s": null,
+      "artifact_manifest_sha256": null,
       "ple_table_sha256": null,
       "ple_tensor_count": 0,
       "overlay_revision": null,

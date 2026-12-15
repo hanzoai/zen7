@@ -43,6 +43,18 @@
       ],
       "pattern": "^[0-9a-f]{64}$"
     },
+    "ShardSha256Map": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Map of weight shard filename (e.g. model-00001-of-00011.safetensors) to lowercase 64-char hex SHA-256 payload digest, or null when full shard payload verification is pending.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
     "GitCommitSha": {
       "type": [
         "string",
@@ -175,7 +187,19 @@
           "$ref": "#/$defs/GitCommitSha"
         },
         "checkpoint_sha256": {
-          "$ref": "#/$defs/Sha256Hex"
+          "$ref": "#/$defs/Sha256Hex",
+          "description": "Legacy/single-file checkpoint digest retained for backwards compatibility. For single-file checkpoints (e.g. GGUF), this hashes the full weight file payload. For sharded safetensors checkpoints whose artifact_filename is model.safetensors.index.json, this historically mirrored index_sha256 and does NOT authenticate weight shard payloads; use index_sha256, shard_sha256s, and artifact_manifest_sha256 for unambiguous provenance."
+        },
+        "index_sha256": {
+          "$ref": "#/$defs/Sha256Hex",
+          "description": "Verified lowercase hex SHA-256 digest of the sharded checkpoint index file (e.g. model.safetensors.index.json), which maps tensor names to shard filenames without authenticating shard payload bytes; null for single-file checkpoints or unverified indexes."
+        },
+        "shard_sha256s": {
+          "$ref": "#/$defs/ShardSha256Map"
+        },
+        "artifact_manifest_sha256": {
+          "$ref": "#/$defs/Sha256Hex",
+          "description": "Verified lowercase hex SHA-256 digest of the canonical sorted per-file payload manifest (e.g. SHA256SUMS covering all weight shards, config, and companion files), or null when full payload verification is pending."
         },
         "ple_table_sha256": {
           "$ref": "#/$defs/Sha256Hex"
