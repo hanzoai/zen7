@@ -1,11 +1,15 @@
 # Zen 7 (35B-A3B MoDE)
 
-**Zen 7** is the flagship open-weight frontier model family from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)).
+**Zen 7** is the flagship open-weight frontier model family from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc. (501(c)(3))** ([Zen LM](https://huggingface.co/zenlm)).
+
+- **Unified Model Card:** [`MODEL_CARD.md`](MODEL_CARD.md) (complete Zen 7 family, verified recurrent-loop & `+Jin 2` receipts, provenance & qualification status)
+- **White Papers & Zen 1–7 Lineage:** [papers.hanzo.ai](https://papers.hanzo.ai) · [Zen 7 Architecture White Paper](paper/ZEN7_MODE_WHITEPAPER.md) · [Complete Zen 1–7 Family Overview (`hanzoai/papers`)](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
+- **Hosted API & Sibling Model Cards (Enso 1 · Zen 1–7 · Kai 1–2 · Jin 2 · Sekai 1):** [api.hanzo.ai](https://api.hanzo.ai) · [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 1 & Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md) *(successor to Jin 1 I-JEPA / Saccade-JEPA; Jin 2 → Sekai 1 spatial world-state integration on roadmap)*
 
 Built on a three-component **35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` Per-Layer N-Gram Embedding table + Dec 7 `2B` Multi-Token Prediction module) and extended with **MoDE (Mixture of Diverse Experts)**, **Neural Memory**, **Neural Patches**, and **Kai / Nio** deterministic policy separation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required**:
 
 - **Architecture (MoDE — Mixture of Diverse Experts):** `35B` total / `~3B` active sparse MoDE (`256` routed experts, top-8 routing + dense shared expert), `40` hybrid Gated DeltaNet + sparse-attention layers on a 4-stream Hyper-Connection highway, `20B` frozen n-gram table, `2B` MTP module, and all **333 vision tensors** preserved intact (`pipeline_tag: image-text-to-text`).
-- **Rust All the Way Down:** Native Rust execution across the entire lifecycle — **`hanzo-engine`** (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), **`hanzo-ml`**, **`hanzo-quant`**, **Kernel DSL**, **`EngramEdit` / `MoDE`**, a single **shared canonical `Q8_0` PLE n-gram table** (`/data/models/ple/ple-c7311d67….gguf`), and **per-expert BF16-sourced adapters** ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an **optional checkpoint interchange format** loaded natively by `hanzo-engine` on Metal — zero Python MLX runtime dependencies.
+- **Rust All the Way Down:** Native Rust execution across the entire lifecycle — **`hanzo-engine`** (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), **`hanzo-ml`**, **`hanzo-quant`**, **Kernel DSL**, **`EngramEdit` / `MoDE`**, a single **shared canonical `Q8_0` PLE n-gram table** (`/data/models/ple/ple-c7311d67….gguf`), and **per-expert BF16-sourced adapters** ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an **optional checkpoint interchange format** loaded natively by `hanzo-engine` on Metal — zero Python MLX runtime dependencies.
 - **1-Click Local Private AI:** Download and run Zen open weights offline in one click inside **[Hanzo Desktop](https://hanzo.app)** or serve locally via **[`hanzo-engine`](https://github.com/hanzoai/engine)** — zero cloud egress, zero configuration, full OpenAI-compatible API.
 - **Native Ecosystem Fluency (Hanzo, Lux & Zoo OSS):** Built-in awareness of the public Hanzo, Lux, and Zoo open-source ecosystems — **2,173 paths / 2,982 live REST operations** in `api.hanzo.ai/v1/openapi.json`, all **19 canonical HIP-0300 Hanzo MCP tools**, the native Rust `hanzo` CLI, `hanzo-engine`, ZAP, and 5 official SDKs (TypeScript, Python, Go, Rust, IAM/UI).
 - **Native Live AST & Code-Intelligence Retrieval:** Pairs standalone weights with `hanzo-engine` + HIP-0300 MCP (`code`, `fs`, `skills`) local AST indexing (`~500k tok/s`, <2 min for 100M+ tokens) for verbatim code retrieval without hallucinated line numbers.
@@ -167,8 +171,10 @@ cargo run -p zen7-core -- route coding 16384
 ## Technical Papers & Model Cards
 
 ### Technical Reports
+- **Unified Family Model Card:** [MODEL_CARD.md](MODEL_CARD.md) — Complete Zen 7 family index, verified Blackwell recurrent-loop (`passes=1` vs `passes=3`) and `+Jin 2` trajectory receipts, provenance & qualification status, and cross-links across the five-pillar Hanzo cognitive stack.
 - **Public Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](paper/ZEN7_MODE_WHITEPAPER.md) — MoDE, Neural Memory inference contract, adaptive recurrence, 3-component compression, multi-teacher coding roadmap, Kai/Nio policy separation, and pre-release gates.
 - **Public Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](paper/ZEN7_CASE_STUDY.md) — Deploying Zen 7 MoDE across Hanzo Desktop, CLI/SDK & HIP-0300 MCP, Coder, Kai/Nio, Enterprise Private Neural Memory, and `/v1/research`.
+- **Hanzo Papers & Zen 1–7 Family Overview:** [papers.hanzo.ai](https://papers.hanzo.ai) · [Complete Zen 1–7 Overview (`hanzoai/papers/zen`)](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
 
 ### Model Cards (All 6 Zen 7 Tiers + Satori)
 - **Zen 7 (Flagship 35B-A3B MoDE):** [model_cards/ZEN7_PUBLIC_CARD.md](model_cards/ZEN7_PUBLIC_CARD.md)

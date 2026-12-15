@@ -39,7 +39,7 @@ Designed specifically for **mobile devices, embedded systems, and in-browser (We
 | **Teacher Lineage** | Distilled from validated **Zen 7 (35B-A3B MoDE)** & **Zen 7 Mini** |
 | **License** | Apache 2.0 (Open Weights) |
 | **Parameter Tiers** | `0.6B` (ultra-edge / browser / IoT), `2B` (mobile / offline assistant), `4B` (high-capability on-device & laptop edge) |
-| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, teacher shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, teacher shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
 | **Target Surfaces** | iOS / Android mobile runtimes, embedded Linux / ARM64 SBCs, in-browser WebGPU, [Hanzo Desktop](https://hanzo.app), `hanzo-engine` (MLX checkpoints strictly as optional interchange format loaded natively by `hanzo-engine` Metal; zero Python MLX runtime) |
 | **Ecosystem Scope** | Public Hanzo, Lux, and Zoo open-source ecosystems only (`0` private internal repository paths) |
 
