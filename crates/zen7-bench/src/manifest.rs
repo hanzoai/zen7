@@ -6,7 +6,7 @@
 //! - Enforces that `frozen` references carry both an HTTPS `repo_url` and pinned `commit_sha`.
 //! - Streams and verifies SHA-256 digests for any local files declared in `local_artifacts`.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -77,6 +77,12 @@ pub struct ReferenceEntry {
     pub repo_url: Option<String>,
     pub commit_sha: Option<String>,
     pub checkpoint_sha256: Option<String>,
+    #[serde(default)]
+    pub index_sha256: Option<String>,
+    #[serde(default)]
+    pub shard_sha256s: Option<BTreeMap<String, String>>,
+    #[serde(default)]
+    pub artifact_manifest_sha256: Option<String>,
     pub ple_table_sha256: Option<String>,
     pub ple_tensor_count: Option<u32>,
     pub overlay_revision: Option<String>,
@@ -438,6 +444,8 @@ pub fn verify_manifest(
 
         for (field, maybe_hash) in [
             ("checkpoint_sha256", &entry.checkpoint_sha256),
+            ("index_sha256", &entry.index_sha256),
+            ("artifact_manifest_sha256", &entry.artifact_manifest_sha256),
             ("ple_table_sha256", &entry.ple_table_sha256),
             ("adapter_sha256", &entry.adapter_sha256),
             ("loop_weights_sha256", &entry.loop_weights_sha256),
@@ -454,6 +462,42 @@ pub fn verify_manifest(
                     errors.push(ManifestError::InvalidSha256 {
                         id: entry.id.clone(),
                         field: field.to_string(),
+                        value: hash.clone(),
+                    });
+                }
+            }
+        }
+
+        if let Some(shards) = &entry.shard_sha256s {
+            if shards.is_empty() {
+                errors.push(ManifestError::EmptyField {
+                    id: entry.id.clone(),
+                    field: "shard_sha256s".to_string(),
+                });
+            }
+            for (shard_name, hash) in shards {
+                if shard_name.trim().is_empty() {
+                    errors.push(ManifestError::EmptyField {
+                        id: entry.id.clone(),
+                        field: "shard_sha256s.<key>".to_string(),
+                    });
+                } else if is_mutable_token(shard_name) {
+                    errors.push(ManifestError::MutableIdentifier {
+                        id: entry.id.clone(),
+                        field: format!("shard_sha256s[{shard_name}]"),
+                        value: shard_name.clone(),
+                    });
+                }
+                if is_mutable_token(hash) {
+                    errors.push(ManifestError::MutableIdentifier {
+                        id: entry.id.clone(),
+                        field: format!("shard_sha256s[{shard_name}]"),
+                        value: hash.clone(),
+                    });
+                } else if !is_valid_hex_digest(hash, 64) {
+                    errors.push(ManifestError::InvalidSha256 {
+                        id: entry.id.clone(),
+                        field: format!("shard_sha256s[{shard_name}]"),
                         value: hash.clone(),
                     });
                 }
@@ -532,6 +576,11 @@ mod tests {
             checkpoint_sha256: Some(
                 "ad2f04f577fdaa3ce96df55ea6fef3a41e58783ac04e82ce132a477e52cc632a".to_string(),
             ),
+            index_sha256: Some(
+                "ad2f04f577fdaa3ce96df55ea6fef3a41e58783ac04e82ce132a477e52cc632a".to_string(),
+            ),
+            shard_sha256s: None,
+            artifact_manifest_sha256: None,
             ple_table_sha256: None,
             ple_tensor_count: Some(137),
             overlay_revision: Some("v7.1-neutral".to_string()),
@@ -632,5 +681,92 @@ mod tests {
         assert!(errs
             .iter()
             .any(|e| matches!(e, ManifestError::LocalArtifactHashMismatch { .. })));
+    }
+
+    #[test]
+    fn validates_index_shard_and_artifact_manifest_digests() {
+        let mut entry = sample_entry("zen7-digest-check", ReferenceStatus::Frozen);
+        entry.index_sha256 = Some("0".repeat(64));
+        entry.artifact_manifest_sha256 = Some("placeholder".to_string());
+        entry.shard_sha256s = Some(BTreeMap::new());
+
+        let manifest = ReferenceManifest {
+            schema_version: "1.0.0".to_string(),
+            manifest_id: "zen7-digest-v1".to_string(),
+            created_at: "2026-12-15T04:00:00Z".to_string(),
+            description: None,
+            references: vec![entry],
+        };
+
+        let errs = verify_manifest(&manifest, None, false).unwrap_err();
+        assert!(errs.iter().any(|e| matches!(
+            e,
+            ManifestError::InvalidSha256 { field, .. } if field == "index_sha256"
+        )));
+        assert!(errs.iter().any(|e| matches!(
+            e,
+            ManifestError::MutableIdentifier { field, .. } if field == "artifact_manifest_sha256"
+        )));
+        assert!(errs.iter().any(|e| matches!(
+            e,
+            ManifestError::EmptyField { field, .. } if field == "shard_sha256s"
+        )));
+
+        // Non-empty valid shard map and artifact_manifest_sha256 should pass.
+        let mut valid = sample_entry("zen7-digest-ok", ReferenceStatus::Frozen);
+        let mut shards = BTreeMap::new();
+        shards.insert(
+            "model-00001-of-00011.safetensors".to_string(),
+            "d9a3a102b669ec1be69fb9fd532e4f8dab63a6505240c677ae3a276ab215294c".to_string(),
+        );
+        valid.shard_sha256s = Some(shards);
+        valid.artifact_manifest_sha256 = Some(
+            "6b0c781f14e2d46658061a84cedcd3a2ef895e33b41470a882a92eff08a6011d".to_string(),
+        );
+        let ok_manifest = ReferenceManifest {
+            schema_version: "1.0.0".to_string(),
+            manifest_id: "zen7-digest-ok-v1".to_string(),
+            created_at: "2026-12-15T04:00:00Z".to_string(),
+            description: None,
+            references: vec![valid],
+        };
+        verify_manifest(&ok_manifest, None, false).expect("valid digest fields must pass");
+    }
+
+    #[test]
+    fn deserializes_legacy_entry_without_new_digest_fields() {
+        let legacy_json = r#"{
+            "schema_version": "1.0.0",
+            "manifest_id": "zen7-legacy-v1",
+            "created_at": "2026-12-13T04:20:00Z",
+            "references": [{
+                "id": "zen7-legacy-ref",
+                "role": "legacy_role",
+                "status": "frozen",
+                "repo_url": "https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4",
+                "commit_sha": "ab01af3565a7407c1ae0cb217b3bd97802993498",
+                "checkpoint_sha256": "ad2f04f577fdaa3ce96df55ea6fef3a41e58783ac04e82ce132a477e52cc632a",
+                "ple_table_sha256": null,
+                "ple_tensor_count": 138,
+                "overlay_revision": "v7.1-neutral",
+                "adapter_sha256": null,
+                "quant_config": {
+                    "format": "nvfp4",
+                    "weight_dtype": "fp4_e2m1"
+                },
+                "loop_weights_sha256": null,
+                "mtp_weights_sha256": null,
+                "engine_sha": null,
+                "backend": "cuda-nvfp4",
+                "license": "Apache-2.0"
+            }]
+        }"#;
+
+        let manifest: ReferenceManifest =
+            serde_json::from_str(legacy_json).expect("legacy manifest deserializes");
+        assert!(manifest.references[0].index_sha256.is_none());
+        assert!(manifest.references[0].shard_sha256s.is_none());
+        assert!(manifest.references[0].artifact_manifest_sha256.is_none());
+        verify_manifest(&manifest, None, false).expect("legacy manifest verifies cleanly");
     }
 }
