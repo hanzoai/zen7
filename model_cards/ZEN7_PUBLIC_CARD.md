@@ -115,6 +115,8 @@ Hardware serving throughput measured via `hanzo-engine` on Apple M4 Max (128 GB 
 | Format | Repository | Footprint |
 |---|---|---|
 | **BF16 Safetensors** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) | `113.71 GB` (canonical full precision + 333 vision tensors; source for per-expert adapters $y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **NVFP4 (Blackwell FP4 + BF16 dense + loop weights)** | [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4) | Blackwell NVFP4 quantized release with dense alignment & bundled recurrent loop weights |
+| **Ternary Loop LoRA** | [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) | Recurrent latent loop & ternary LoRA adapter for Zen 7 `35B-A3B` |
 | **GGUF (`Q2_K` → `Q8_0` + shared `Q8_0` PLE + `mmproj`)** | [`zenlm/zen7-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | `Q2_K` `13.46 GB`, `Q3_K_M` `17.39 GB`, `Q4_K_M` `21.98 GB`, `Q6_K` `29.53 GB`, `Q8_0` `38.22 GB` + shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`) + `mmproj` |
 | **MLX 4-bit *(Optional Checkpoint Interchange)*** | [`zenlm/zen7-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) | Loaded natively by `hanzo-engine` Metal (`model-vision.safetensors` preserved; zero Python MLX runtime) |
 | **MLX 2/3/6/8-bit *(Optional Checkpoint Interchange)*** | [`2-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) · [`3-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) · [`6-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) · [`8-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit) | Optional Apple Silicon checkpoint interchange suite loaded natively by `hanzo-engine` Metal |
@@ -170,7 +172,7 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 
 ---
 
-## Canonical Zen 7 Model Family
+## Zen 7 Variant Cards
 
 | Model | Role | Visibility & License | Model Card |
 |---|---|---|---|
@@ -179,27 +181,19 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 | **Zen 7 Nano** | Distilled `0.6B–4B` for mobile, embedded & browser | Public · Apache 2.0 | [ZEN7_NANO_CARD.md](ZEN7_NANO_CARD.md) |
 | **Zen 7 Coder** | Specialized MoDE for agentic software engineering + programmable OSS N-gram memory (strictly isolated from private repos; no Cyber refusal-removal transformations) | Public · Apache 2.0 | [ZEN7_CODER_CARD.md](ZEN7_CODER_CARD.md) |
 | **Zen 7 Enterprise** | Private Neural Memory for organizational intelligence | Private Alpha · Commercial | [ZEN7_ENTERPRISE_CARD.md](ZEN7_ENTERPRISE_CARD.md) |
-| **Zen 7 Cyber** | Specialized MoDE for defensive cybersecurity + Kai/Nio | Private Alpha · Authorized | [ZEN7_CYBER_CARD.md](ZEN7_CYBER_CARD.md) |
-| **Satori** | Adaptive Reasoning (`Zen 7 MoDE + Sekai + Kai/Nio + continual learning`) | Research Access | [hanzo.ai/satori](https://hanzo.ai/satori) |
-| **Mugen** | Proprietary **Zen 8** Enterprise (adaptive intelligence runtime across 6 timescales) | Research Access | [hanzo.ai/mugen](https://hanzo.ai/mugen) |
+| **Zen 7 Cyber** | Specialized MoDE for defensive cybersecurity + Kai/Nio | Authorized · Kai/Nio/IAM-gated | [ZEN7_CYBER_CARD.md](ZEN7_CYBER_CARD.md) |
 
-### Zen Generation Lineage (`Zen 1 → Zen 7 → Zen 8`)
-
-- **Zen 1 – Zen 6:** Earlier open-weight generations.
-- **Zen 7 ([hanzo.ai/zen7](https://hanzo.ai/zen7)):** Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope).
-- **Zen 8 ([hanzo.ai/zen8](https://hanzo.ai/zen8) — Early Research Access):** Next-generation open architecture (native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal Text/Code/Image/Video/Audio/3D/Tables/Graphs, symbolic logic & exact solvers, energy-based reasoning — not restricted to Zen 7).
-- **Mugen ([hanzo.ai/mugen](https://hanzo.ai/mugen) — Proprietary Zen 8 Enterprise):** Adaptive intelligence runtime across 6 timescales.
-- **Satori ([hanzo.ai/satori](https://hanzo.ai/satori) — Adaptive Reasoning):** Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning.
+All published Zen open-weight checkpoints live directly under [`https://huggingface.co/zenlm`](https://huggingface.co/zenlm).
 
 ---
 
 ## Technical Reports & Citation
 
-- **Unified Zen 7 Family Model Card:** [`MODEL_CARD.md`](../MODEL_CARD.md)
-- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Zen 7 Model Card:** [`MODEL_CARD.md`](../MODEL_CARD.md)
+- **Zen 7 White Paper (PDF):** [github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Architecture Draft:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
 - **Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](../paper/ZEN7_CASE_STUDY.md)
-- **Complete Zen 1–7 Family Overview:** [github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
-- **Sibling Model Cards (Enso 1 · Zen 1–7 · Kai 1–2 · Jin 2 · Sekai 1):** [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 1 & Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md)
+- **Related Models (Enso 1 · Zen 7 · Kai 2 · Jin 2 · Sekai 1):** [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/cards/kai-2.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md)
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc. (501(c)(3))
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/) · [GitHub: zooqueen](https://github.com/zooqueen)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/) · [GitHub: zeekay](https://github.com/zeekay))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111

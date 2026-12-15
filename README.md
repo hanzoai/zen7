@@ -2,9 +2,9 @@
 
 **Zen 7** is the flagship open-weight frontier model family from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc. (501(c)(3))** ([Zen LM](https://huggingface.co/zenlm)).
 
-- **Unified Model Card:** [`MODEL_CARD.md`](MODEL_CARD.md) (complete Zen 7 family, verified recurrent-loop & `+Jin 2` receipts, provenance & qualification status)
-- **White Papers & Zen 1–7 Lineage:** [papers.hanzo.ai](https://papers.hanzo.ai) · [Zen 7 Architecture White Paper](paper/ZEN7_MODE_WHITEPAPER.md) · [Complete Zen 1–7 Family Overview (`hanzoai/papers`)](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
-- **Hosted API & Sibling Model Cards (Enso 1 · Zen 1–7 · Kai 1–2 · Jin 2 · Sekai 1):** [api.hanzo.ai](https://api.hanzo.ai) · [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 1 & Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md) *(successor to Jin 1 I-JEPA / Saccade-JEPA; Jin 2 → Sekai 1 spatial world-state integration on roadmap)*
+- **Model Card:** [`MODEL_CARD.md`](MODEL_CARD.md) (Zen 7 variants, verified recurrent-loop & `+Jin 2` receipts, provenance & qualification status)
+- **Zen 7 White Paper:** [zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai) · [MoDE Architecture Draft](paper/ZEN7_MODE_WHITEPAPER.md)
+- **Weights & Related Models (Enso 1 · Zen 7 · Kai 2 · Jin 2 · Sekai 1):** [huggingface.co/zenlm](https://huggingface.co/zenlm) · [api.hanzo.ai](https://api.hanzo.ai) · [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/cards/kai-2.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md) *(successor to Jin 1 I-JEPA / Saccade-JEPA; Jin 2 → Sekai 1 spatial world-state integration on roadmap)*
 
 Built on a three-component **35B-A3B** foundation (`35B-A3B` sparse MoE backbone + `20B` Per-Layer N-Gram Embedding table + Dec 7 `2B` Multi-Token Prediction module) and extended with **MoDE (Mixture of Diverse Experts)**, **Neural Memory**, **Neural Patches**, and **Kai / Nio** deterministic policy separation, Zen 7 delivers standalone open weights under **Apache 2.0** with **zero external adapters required**:
 
@@ -41,30 +41,18 @@ MLX [2](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) / [3](https://huggin
 
 Direct engine: `hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit`. One-click: [Hanzo Desktop](https://hanzo.app).
 
-## Canonical Zen 7 Model Family
+## Canonical Zen 7 Variants
 
-| Model | Repository | Visibility & License | Role | Model Card | Status |
+| Model | Hugging Face Repository | Visibility & License | Role | Model Card | Status |
 |---|---|---|---|---|---|
-| **Zen 7** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) | Public · Apache 2.0 | Flagship `35B-A3B` MoDE intelligence (`image-text-to-text`, 333 vision tensors, official MoDE teacher) | [ZEN7_PUBLIC_CARD.md](model_cards/ZEN7_PUBLIC_CARD.md) | Final Release Pipeline |
-| **Zen 7 Mini** | `zenlm/zen7-mini` *(sequenced after Zen 7 teacher)* | Public · Apache 2.0 | Same `35B-A3B`, ternary QAT compression — compresses validated Zen 7 intelligence (built after MoDE teacher validates, before Nano) | [ZEN7_MINI_CARD.md](model_cards/ZEN7_MINI_CARD.md) | Post-Teacher Compression |
+| **Zen 7** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) · [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4) · [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) | Public · Apache 2.0 | Flagship `35B-A3B` MoDE intelligence (`image-text-to-text`, 333 vision tensors, official MoDE teacher) | [ZEN7_PUBLIC_CARD.md](model_cards/ZEN7_PUBLIC_CARD.md) | Final Release Pipeline |
+| **Zen 7 Mini** | [`zenlm/zen7-mini-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF) · [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) | Public · Apache 2.0 | Same `35B-A3B`, ternary QAT compression — compresses validated Zen 7 intelligence (built after MoDE teacher validates, before Nano) | [ZEN7_MINI_CARD.md](model_cards/ZEN7_MINI_CARD.md) | Post-Teacher Compression |
 | **Zen 7 Nano** | `zenlm/zen7-nano-*` | Public · Apache 2.0 | Distilled `0.6B–4B` for mobile, embedded, and in-browser WebGPU private inference (`hanzoai/ml#102`) | [ZEN7_NANO_CARD.md](model_cards/ZEN7_NANO_CARD.md) | Post-Mini Distillation |
-| **Zen 7 Coder** | [`zenlm/zen7-coder`](https://huggingface.co/zenlm/zen7-coder) | Public · Apache 2.0 | Specialized MoDE for agentic software engineering & programmable OSS N-gram memory (strictly isolated from private repos; no Cyber refusal-removal transformations) | [ZEN7_CODER_CARD.md](model_cards/ZEN7_CODER_CARD.md) | Final Release Pipeline |
+| **Zen 7 Coder** | [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4) · [`zenlm/zen7-coder-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-loop-lora) · [`MLX 4-bit`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-mlx-4bit) | Public · Apache 2.0 | Specialized MoDE for agentic software engineering & programmable OSS N-gram memory (strictly isolated from private repos; no Cyber refusal-removal transformations) | [ZEN7_CODER_CARD.md](model_cards/ZEN7_CODER_CARD.md) | Final Release Pipeline |
 | **Zen 7 Enterprise** | `zenlm/zen7-35b-a3b-enterprise` | Private · Commercial | Private **Neural Memory** & versioned **Neural Patches** for tenant-isolated organizational intelligence | [ZEN7_ENTERPRISE_CARD.md](model_cards/ZEN7_ENTERPRISE_CARD.md) | Private Alpha · [Enroll](https://hanzo.ai/beta) |
-| **Zen 7 Cyber** | `zenlm/zen7-cyber` | Private · Authorized | Specialized MoDE for defensive & authorized cybersecurity paired with OpenCyber & **Kai / Nio** | [ZEN7_CYBER_CARD.md](model_cards/ZEN7_CYBER_CARD.md) | Private Alpha · [Enroll](https://hanzo.ai/beta) |
-| **Satori** | [hanzo.ai/satori](https://hanzo.ai/satori) | Private · Adaptive Reasoning | Adaptive Reasoning (`Zen 7 MoDE + Sekai + Kai/Nio + continual learning`) | [hanzo.ai/satori](https://hanzo.ai/satori) | Research Access · [Enroll](https://hanzo.ai/beta) |
-| **Mugen** | [hanzo.ai/mugen](https://hanzo.ai/mugen) | Private · Enterprise | Proprietary **Zen 8** Enterprise — adaptive intelligence runtime across 6 timescales | [hanzo.ai/mugen](https://hanzo.ai/mugen) | Research Access · [Enroll](https://hanzo.ai/beta) |
+| **Zen 7 Cyber** | [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4) · [`zenlm/zen7-cyber-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-loop-lora) · [`MLX 4-bit`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-mlx-4bit) | Authorized · Kai/Nio/IAM-gated | Specialized MoDE for defensive & authorized cybersecurity paired with OpenCyber & **Kai / Nio** | [ZEN7_CYBER_CARD.md](model_cards/ZEN7_CYBER_CARD.md) | Private Alpha · [Enroll](https://hanzo.ai/beta) |
 
----
-
-## Zen Generation Lineage: Zen 1 → Zen 7 → Zen 8
-
-| Generation | Scope & Architecture | Access |
-|---|---|---|
-| **Zen 1 – Zen 6** | Earlier open-weight Zen LM generations across dense, MoE, coding, and multimodal baselines | Open Weights ([Zen LM](https://huggingface.co/zenlm)) |
-| **Zen 7 *(Current Flagship)*** | Current flagship programmable **MoDE** generation (`35B-A3B` MoDE + Neural Memory + Ternary Mini + Coder + Nano + Enterprise + Cyber; frozen scope) | [hanzo.ai/zen7](https://hanzo.ai/zen7) · Apache 2.0 & Private Alpha |
-| **Zen 8 *(Early Research Access)*** | Next-generation open architecture — native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal (Text/Code/Image/Video/Audio/3D/Tables/Graphs), symbolic logic & exact solvers, energy-based reasoning (not restricted to Zen 7) | [hanzo.ai/zen8](https://hanzo.ai/zen8) · Early Research Access |
-| **Mugen *(Proprietary Zen 8 Enterprise)*** | Adaptive intelligence runtime across 6 timescales | [hanzo.ai/mugen](https://hanzo.ai/mugen) · Research Access |
-| **Satori *(Adaptive Reasoning)*** | Zen 7 MoDE + **Sekai** + **Kai/Nio** + continual learning | [hanzo.ai/satori](https://hanzo.ai/satori) · Research Access |
+All published Zen open-weight checkpoints and adapters live directly on Hugging Face under [`https://huggingface.co/zenlm`](https://huggingface.co/zenlm). This repository covers **Zen 7** exclusively.
 
 ---
 
@@ -119,7 +107,9 @@ hanzo-engine serve -m zenlm/zen7-35b-a3b-mlx-4bit --port 36900
 | **GGUF (`Q2_K` → `Q8_0` + shared `Q8_0` PLE + `mmproj`)** | [`zenlm/zen7-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | `Q2_K` (`13.46 GB`) → `Q8_0` (`38.22 GB`) + shared canonical `Q8_0` PLE (`/data/models/ple/ple-c7311d67….gguf`) + `mmproj` for `hanzo-engine` (Metal/CUDA/ROCm) |
 | **MLX 4-bit *(Optional Checkpoint Interchange)*** | [`zenlm/zen7-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-4bit) | Loaded natively by `hanzo-engine` Metal (`87.04 tok/s` `c=1` / `94.56 tok/s` `c=8` on M4 Max); zero Python MLX runtime |
 | **MLX 2/3/6/8-bit *(Optional Checkpoint Interchange)*** | [`2-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-2bit) · [`3-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-3bit) · [`6-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-6bit) · [`8-bit`](https://huggingface.co/zenlm/zen7-35b-a3b-mlx-8bit) | Optional Apple Silicon checkpoint interchange builds with vision tensors preserved; served via `hanzo-engine` Metal |
-| **Discovery Hubs** | [`hanzoai/zen7`](https://huggingface.co/hanzoai/zen7) · [`zooai/zen7`](https://huggingface.co/zooai/zen7) · [`zenlm/zen-family`](https://huggingface.co/zenlm/zen-family) | Cross-org pointers across Hanzo AI, Zoo Labs, and Zen LM |
+| **NVFP4 (Blackwell FP4 + BF16 dense + loop weights)** | [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4) · [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4) · [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4) | Blackwell NVFP4 quantized MoE releases with dense alignment & bundled recurrent loop weights |
+| **Recurrent / Ternary Loop LoRA Adapters** | [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) · [`zenlm/zen7-coder-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-loop-lora) · [`zenlm/zen7-cyber-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-loop-lora) | Recurrent latent loop and ternary LoRA adapters for Zen 7, Zen 7 Coder, and Zen 7 Cyber |
+| **Zen LM Hugging Face Org** | [`https://huggingface.co/zenlm`](https://huggingface.co/zenlm) | Canonical Hugging Face organization for all published Zen open-weight repositories |
 
 ---
 
@@ -171,21 +161,18 @@ cargo run -p zen7-core -- route coding 16384
 ## Technical Papers & Model Cards
 
 ### Technical Reports
-- **Unified Family Model Card:** [MODEL_CARD.md](MODEL_CARD.md) — Complete Zen 7 family index, verified Blackwell recurrent-loop (`passes=1` vs `passes=3`) and `+Jin 2` trajectory receipts, provenance & qualification status, and cross-links across the five-pillar Hanzo cognitive stack.
-- **Public Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](paper/ZEN7_MODE_WHITEPAPER.md) — MoDE, Neural Memory inference contract, adaptive recurrence, 3-component compression, multi-teacher coding roadmap, Kai/Nio policy separation, and pre-release gates.
+- **Zen 7 Model Card:** [MODEL_CARD.md](MODEL_CARD.md) — Zen 7 variant overview, verified Blackwell recurrent-loop (`passes=1` vs `passes=3`) and `+Jin 2` trajectory receipts, provenance & qualification status, and links to related models.
+- **Zen 7 White Paper (PDF):** [zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Public Architecture Draft:** [paper/ZEN7_MODE_WHITEPAPER.md](paper/ZEN7_MODE_WHITEPAPER.md) — MoDE, Neural Memory inference contract, adaptive recurrence, 3-component compression, multi-teacher coding roadmap, Kai/Nio policy separation, and pre-release gates.
 - **Public Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](paper/ZEN7_CASE_STUDY.md) — Deploying Zen 7 MoDE across Hanzo Desktop, CLI/SDK & HIP-0300 MCP, Coder, Kai/Nio, Enterprise Private Neural Memory, and `/v1/research`.
-- **Hanzo Papers & Zen 1–7 Family Overview:** [papers.hanzo.ai](https://papers.hanzo.ai) · [Complete Zen 1–7 Overview (`hanzoai/papers/zen`)](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
 
-### Model Cards (All 6 Zen 7 Tiers + Satori)
+### Zen 7 Variant Cards
 - **Zen 7 (Flagship 35B-A3B MoDE):** [model_cards/ZEN7_PUBLIC_CARD.md](model_cards/ZEN7_PUBLIC_CARD.md)
 - **Zen 7 Mini (35B-A3B Ternary QAT Compression):** [model_cards/ZEN7_MINI_CARD.md](model_cards/ZEN7_MINI_CARD.md)
 - **Zen 7 Nano (Distilled 0.6B–4B Edge / Mobile / Browser):** [model_cards/ZEN7_NANO_CARD.md](model_cards/ZEN7_NANO_CARD.md)
 - **Zen 7 Coder (Agentic Software Engineering MoDE):** [model_cards/ZEN7_CODER_CARD.md](model_cards/ZEN7_CODER_CARD.md)
 - **Zen 7 Enterprise (Private Neural Memory · Private Alpha):** [model_cards/ZEN7_ENTERPRISE_CARD.md](model_cards/ZEN7_ENTERPRISE_CARD.md)
 - **Zen 7 Cyber (Defensive Security + Kai/Nio · Private Alpha):** [model_cards/ZEN7_CYBER_CARD.md](model_cards/ZEN7_CYBER_CARD.md)
-- **Zen 8 (Next-Generation Open Architecture · Research Access):** [hanzo.ai/zen8](https://hanzo.ai/zen8)
-- **Mugen (Proprietary Zen 8 Enterprise):** [hanzo.ai/mugen](https://hanzo.ai/mugen)
-- **Satori (Adaptive Reasoning):** [hanzo.ai/satori](https://hanzo.ai/satori)
 
 ---
 

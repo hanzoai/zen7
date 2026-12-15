@@ -34,7 +34,7 @@ Rather than shrinking parameter count prematurely, **Zen 7 Mini retains the full
 
 | Attribute | Specification |
 |---|---|
-| **Repository** | `zenlm/zen7-mini` *(sequenced after Zen 7 MoDE teacher validation)* |
+| **Repositories** | [`zenlm/zen7-mini-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF) · [`zenlm/zen7-mini-35b-a3b-mlx-2bit`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-mlx-2bit) · [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) |
 | **Teacher Model** | Validated [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) (35B-A3B MoDE) |
 | **License** | Apache 2.0 (Open Weights) |
 | **Pipeline Tag** | `image-text-to-text` (333 multimodal vision tensors preserved) |
@@ -99,11 +99,12 @@ hanzo dev --model zen7-mini "inspect the workspace and run the unit test suite"
 
 ## Technical Reports & Contact
 
-- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
+- **Zen 7 White Paper (PDF):** [github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Architecture Draft:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
 - **Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](../paper/ZEN7_CASE_STUDY.md)
 - **Flagship Teacher Card:** [ZEN7_PUBLIC_CARD.md](ZEN7_PUBLIC_CARD.md)
 - **Downstream Edge Card:** [ZEN7_NANO_CARD.md](ZEN7_NANO_CARD.md)
-- **Zen Lineage (`Zen 1 → Zen 7 → Zen 8`):** Zen 1–6 (previous open-weight generations) → **Zen 7** (current flagship `35B-A3B` MoDE programmable intelligence, frozen around MoDE + Neural Memory + Recurrence + Ternary + Multi-Teacher Coding) → **Zen 8** ([hanzo.ai/zen8](https://hanzo.ai/zen8), Research Access: native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal, symbolic logic, energy-based reasoning — not restricted to Zen 7), with **Mugen** ([hanzo.ai/mugen](https://hanzo.ai/mugen), Proprietary Zen 8 Enterprise) and **Satori** ([hanzo.ai/satori](https://hanzo.ai/satori), Adaptive Reasoning).
+- **Hugging Face Hub:** [huggingface.co/zenlm](https://huggingface.co/zenlm)
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc.
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/) · [GitHub: zooqueen](https://github.com/zooqueen)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/) · [GitHub: zeekay](https://github.com/zeekay))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111

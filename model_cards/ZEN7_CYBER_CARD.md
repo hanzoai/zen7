@@ -24,7 +24,7 @@ tags:
 - mcp
 ---
 
-# Zen 7 Cyber (`zenlm/zen7-cyber`)
+# Zen 7 Cyber (`zenlm/zen7-cyber-35b-a3b-nvfp4`)
 
 > **ACCESS CLASSIFICATION: PRIVATE ALPHA — AUTHORIZED & DEFENSIVE SECURITY USE ONLY**
 > Zen 7 Cyber provides security engineering capability strictly for systems you own or have explicit written authorization to assess, governed by **OpenCyber (`hanzoai/cyber`)** scope controls and **Kai / Nio deterministic authorization**. Apply for Private Alpha access at [hanzo.ai/beta](https://hanzo.ai/beta).
@@ -37,7 +37,7 @@ tags:
 
 | Attribute | Specification |
 |---|---|
-| **Repository** | `zenlm/zen7-cyber` (**Private Alpha**) |
+| **Repositories** | [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4) · [`zenlm/zen7-cyber-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-loop-lora) · [`zenlm/zen7-cyber-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-mlx-4bit) |
 | **Base Checkpoint** | Verified Public [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) (35B-A3B MoDE + 20B n-gram table + 2B MTP) |
 | **Visibility & License** | Private Alpha · Authorized Security & Research Access |
 | **Pipeline Tag** | `text-generation` |
@@ -99,10 +99,11 @@ hanzo dev --model zen7-cyber "audit the staging OpenAPI spec under authorized sc
 
 ## Technical Reports, Governance & Contact
 
-- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
+- **Zen 7 White Paper (PDF):** [github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Architecture Draft:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
 - **Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](../paper/ZEN7_CASE_STUDY.md)
 - **Acceptable Use:** Strictly limited to defensive security engineering, vulnerability remediation, incident response, and explicitly authorized security testing on systems you own or have written permission to assess.
-- **Zen Lineage (`Zen 1 → Zen 7 → Zen 8`):** Zen 1–6 (previous open-weight generations) → **Zen 7** (current flagship `35B-A3B` MoDE programmable intelligence) → **Zen 8** ([hanzo.ai/zen8](https://hanzo.ai/zen8), next-generation open architecture) with **Mugen** ([hanzo.ai/mugen](https://hanzo.ai/mugen), Proprietary Zen 8 Enterprise) and **Satori** ([hanzo.ai/satori](https://hanzo.ai/satori), Adaptive Reasoning).
+- **Hugging Face Hub:** [huggingface.co/zenlm](https://huggingface.co/zenlm)
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc.
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/) · [GitHub: zooqueen](https://github.com/zooqueen)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/) · [GitHub: zeekay](https://github.com/zeekay))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111
