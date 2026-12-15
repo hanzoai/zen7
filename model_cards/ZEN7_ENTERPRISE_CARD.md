@@ -41,9 +41,9 @@ Powered by **Private Neural Memory** and versioned **Neural Patches**, Zen 7 Ent
 | **Visibility & License** | Private Alpha · Commercial / Enterprise Agreement |
 | **Pipeline Tag** | `image-text-to-text` (all **333 vision tensors** preserved) |
 | **Architecture** | Frozen public MoDE foundation + tenant-isolated **Private Neural Memory** (`EngramEdit` / `MoDE` over the shared canonical `Q8_0` PLE n-gram table `/data/models/ple/ple-c7311d67….gguf`) & per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) composed strictly at runtime via versioned **Neural Patches** |
-| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE` (MLX checkpoints strictly as optional interchange format loaded natively by `hanzo-engine` Metal; zero Python MLX runtime; see [migration table](../README.md#native-rust-stack--retired-python-mlx-migration)) |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE` (MLX checkpoints strictly as optional interchange format loaded natively by `hanzo-engine` Metal; zero Python MLX runtime; see [migration table](../README.md#native-rust-stack--retired-python-mlx-migration)) |
 | **Governance & Guardrails** | **Kai** structured decision routing + deterministic **Nio** Rust policy enforcement, `hanzo-guard`, `hanzo-kbs`, `hanzo-pqc` |
-| **Deployment Targets** | Sovereign on-prem Apple Silicon (Metal) / NVIDIA DGX & RTX (CUDA) / AMD EVO (ROCm), private VPC Kubernetes, [Hanzo Desktop](https://hanzo.app), `hanzo-engine`, Zero-Trust `hanzo k8s` / `hanzo link` |
+| **Deployment Targets** | Sovereign on-prem Apple Silicon (Metal) / NVIDIA GPUs (CUDA) / AMD GPUs (ROCm), private VPC Kubernetes, [Hanzo Desktop](https://hanzo.app), `hanzo-engine`, Zero-Trust `hanzo k8s` / `hanzo link` |
 
 ---
 

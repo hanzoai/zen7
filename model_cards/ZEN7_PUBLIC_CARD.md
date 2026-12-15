@@ -38,7 +38,7 @@ Built as a **Mixture of Diverse Experts (MoDE)** architectural extension on top 
 | **Three-Component Base** | **35B-A3B** sparse MoE backbone (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid 3:1 Gated DeltaNet + sparse-attention layers on a 4-stream Hyper-Connection highway) + **20B** Per-Layer N-Gram Embedding table + **2B** Multi-Token Prediction (MTP) module |
 | **MoDE Extensions** | **Neural Memory** (sparse, permission-scoped memory banks), **Neural Patch** (versioned isolated updates & atomic rollback), adaptive recurrence, and **Kai / Nio** decision-policy separation |
 | **Vision Modality** | All **333 vision tensors** preserved intact (`model-vision.safetensors` in MLX; `mmproj` in GGUF) |
-| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
 | **Distribution Formats** | BF16 Safetensors (`113.71 GB`), GGUF `Q2_K`–`Q8_0` + shared `Q8_0` PLE + `mmproj`, and optional MLX `2/3/4/6/8-bit` checkpoint interchange (loaded natively by `hanzo-engine` Metal; zero Python MLX runtime) |
 | **Ecosystem Scope** | Public Hanzo, Lux, and Zoo open-source ecosystems only (`0` private internal repository paths) |
 
@@ -123,7 +123,7 @@ Hardware serving throughput measured via `hanzo-engine` on Apple M4 Max (128 GB 
 
 ## Native Rust Stack & Python MLX Retirement
 
-Zen 7 is **Rust all the way down**: `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, the shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an optional interchange format loaded natively by `hanzo-engine` Metal.
+Zen 7 is **Rust all the way down**: `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, the shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$). MLX checkpoints are strictly an optional interchange format loaded natively by `hanzo-engine` Metal.
 
 | Archived Python / MLX Script | Canonical Native Rust Replacement |
 |---|---|
@@ -195,9 +195,12 @@ model = AutoModelForImageTextToText.from_pretrained(model_id, torch_dtype="auto"
 
 ## Technical Reports & Citation
 
-- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
+- **Unified Zen 7 Family Model Card:** [`MODEL_CARD.md`](../MODEL_CARD.md)
+- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md) · [papers.hanzo.ai](https://papers.hanzo.ai)
 - **Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](../paper/ZEN7_CASE_STUDY.md)
-- **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc.
+- **Complete Zen 1–7 Family Overview:** [github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf)
+- **Sibling Model Cards (Enso 1 · Zen 1–7 · Kai 1–2 · Jin 2 · Sekai 1):** [Enso 1 (`hanzoai/enso`)](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md) · [Kai 1 & Kai 2 (`hanzoai/kai`)](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md) · [Jin 2 (`hanzoai/jin`)](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md)
+- **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc. (501(c)(3))
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/) · [GitHub: zooqueen](https://github.com/zooqueen)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/) · [GitHub: zeekay](https://github.com/zeekay))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111
-- **Links:** [hanzo.ai](https://hanzo.ai) · [hanzo.app](https://hanzo.app) · [hanzo.ai/beta](https://hanzo.ai/beta) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo) · [github.com/hanzoai/zen7](https://github.com/hanzoai/zen7)
+- **Links:** [hanzo.ai](https://hanzo.ai) · [api.hanzo.ai](https://api.hanzo.ai) · [hanzo.app](https://hanzo.app) · [hanzo.ai/beta](https://hanzo.ai/beta) · [hips.hanzo.ai](https://hips.hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo) · [github.com/hanzoai/zen7](https://github.com/hanzoai/zen7)

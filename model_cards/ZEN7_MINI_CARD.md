@@ -40,7 +40,7 @@ Rather than shrinking parameter count prematurely, **Zen 7 Mini retains the full
 | **Pipeline Tag** | `image-text-to-text` (333 multimodal vision tensors preserved) |
 | **Architecture** | Same **35B-A3B MoDE** sparse backbone (`256` routed experts, top-8 routing + dense shared expert, `40` hybrid Gated DeltaNet + sparse-attention layers) + **20B** n-gram embedding table + **2B** MTP module |
 | **Compression Method** | Ternary QAT against validated Zen 7 MoDE teacher + asymmetric three-component precision budget |
-| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA DGX/RTX, ROCm on AMD EVO), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
+| **Native Rust Stack** | **Rust all the way down** — `hanzo-engine` (Metal on Apple Silicon, CUDA on NVIDIA GPUs, ROCm on AMD GPUs), `hanzo-ml`, `hanzo-quant`, Kernel DSL, `EngramEdit` / `MoDE`, shared canonical `Q8_0` PLE n-gram table (`/data/models/ple/ple-c7311d67….gguf`), and per-expert BF16-sourced adapters ($y_e = Q(W_e)x + s_e B_e (A_e x)$) |
 | **Checkpoint Formats** | GGUF + shared canonical `Q8_0` PLE, optional MLX checkpoint interchange (loaded natively by `hanzo-engine` Metal; zero Python MLX runtime), [Hanzo Desktop](https://hanzo.app) |
 
 ---
