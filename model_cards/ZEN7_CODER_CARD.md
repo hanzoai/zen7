@@ -20,7 +20,7 @@ tags:
 - gguf
 ---
 
-# Zen 7 Coder (`zenlm/zen7-coder`)
+# Zen 7 Coder (`zenlm/zen7-coder-35b-a3b-nvfp4`)
 
 **Zen 7 Coder** is the specialized open-weight **MoDE** agentic software engineering model from **Hanzo AI, Inc.** (CEO [Antje Worring](https://www.linkedin.com/in/antje-worring/) · Founding CTO [Zach Kelling](https://www.linkedin.com/in/zeekay/)) and **Zoo Labs Foundation Inc.** ([Zen LM](https://huggingface.co/zenlm)), built on the **Zen 7 (35B-A3B MoDE)** foundation and tracked under [`hanzoai/ml#98`](https://github.com/hanzoai/ml/issues/98).
 
@@ -32,7 +32,7 @@ Released under **Apache 2.0**, Zen 7 Coder combines **multi-teacher coding disti
 
 | Attribute | Specification |
 |---|---|
-| **Repository** | [`zenlm/zen7-coder`](https://huggingface.co/zenlm/zen7-coder) |
+| **Repositories** | [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4) · [`zenlm/zen7-coder-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-loop-lora) · [`zenlm/zen7-coder-35b-a3b-mlx-4bit`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-mlx-4bit) |
 | **Base Model** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) (35B-A3B MoDE + 20B n-gram table + 2B MTP) |
 | **License** | Apache 2.0 (Open Weights) |
 | **Pipeline Tag** | `text-generation` |
@@ -115,9 +115,10 @@ model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype="auto", devic
 
 ## Technical Reports & Contact
 
-- **Architecture White Paper:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
+- **Zen 7 White Paper (PDF):** [github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+- **Architecture Draft:** [paper/ZEN7_MODE_WHITEPAPER.md](../paper/ZEN7_MODE_WHITEPAPER.md)
 - **Hanzo Deployment Case Study:** [paper/ZEN7_CASE_STUDY.md](../paper/ZEN7_CASE_STUDY.md)
-- **Zen Lineage (`Zen 1 → Zen 7 → Zen 8`):** Zen 1–6 (previous open-weight generations) → **Zen 7** (current flagship `35B-A3B` MoDE programmable intelligence: MoDE + Neural Memory + Recurrence + Ternary + Multi-Teacher Coding) → **Zen 8** ([hanzo.ai/zen8](https://hanzo.ai/zen8), Research Access: native block diffusion, hybrid AR/diffusion/flow-matching, omnimodal, symbolic logic, energy-based reasoning) with **Mugen** ([hanzo.ai/mugen](https://hanzo.ai/mugen), Proprietary Zen 8 Enterprise) and **Satori** ([hanzo.ai/satori](https://hanzo.ai/satori), Adaptive Reasoning).
+- **Hugging Face Hub:** [huggingface.co/zenlm](https://huggingface.co/zenlm)
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc.
 - **Leadership:** **Antje Worring**, CEO ([LinkedIn](https://www.linkedin.com/in/antje-worring/) · [GitHub: zooqueen](https://github.com/zooqueen)) · **Zach Kelling**, Founding CTO ([LinkedIn](https://www.linkedin.com/in/zeekay/) · [GitHub: zeekay](https://github.com/zeekay))
 - **Corporate HQ:** Hanzo AI, Inc. · 1 Ferry Building, Suite 201, San Francisco, CA 94111

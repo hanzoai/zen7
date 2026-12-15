@@ -56,13 +56,13 @@ model-index:
 
 ## 1. Role in the Hanzo Cognitive Stack
 
-Hanzo AI Research separates generative modeling, adaptive routing, typed judgment, predictive latent dynamics, and spatial world state into five orthogonal pillars (**Enso 1 · Zen 1–7 · Kai 1–2 · Jin 2 · Sekai 1**):
+Hanzo AI Research separates generative modeling, adaptive routing, typed judgment, predictive latent dynamics, and spatial world state into distinct models (**Enso 1**, **Zen 7**, **Kai 2**, **Jin 2**, and **Sekai 1**):
 
 | Pillar | Role | Surface / Integration |
 |---|---|---|
-| **Zen 1–7** ([`hanzoai/zen7`](https://github.com/hanzoai/zen7)) | Open-weight generative reasoning, coding, multimodal & edge models (Apache 2.0, with Zoo Labs Foundation 501(c)(3)) | Local via `hanzo-engine` / Hanzo Desktop & hosted via `POST https://api.hanzo.ai/v1/chat/completions`; consumes `hanzo.jin.zen_evidence.v1` as bounded (`<= 16 KiB`) untrusted reference data |
+| **Zen 7** ([`huggingface.co/zenlm`](https://huggingface.co/zenlm) · [`hanzoai/zen7`](https://github.com/hanzoai/zen7)) | Open-weight generative reasoning, coding, multimodal & edge model (Apache 2.0, with Zoo Labs Foundation 501(c)(3)) | Local via `hanzo-engine` / Hanzo Desktop & hosted via `POST https://api.hanzo.ai/v1/chat/completions`; consumes `hanzo.jin.zen_evidence.v1` as bounded (`<= 16 KiB`) untrusted reference data |
 | **Enso 1** ([`hanzoai/enso`](https://github.com/hanzoai/enso)) | Learned per-request adaptive routing & training-free fan-out synthesis | `POST https://api.hanzo.ai/v1/chat/completions` |
-| **Kai 1–2** ([`hanzoai/kai`](https://github.com/hanzoai/kai)) | Calibrated typed decisions over explicit evidence (`choice`, `score`, `noul`, abstention; zero prose) | `POST https://api.hanzo.ai/v1/decisions` & embedded C ABI (`hanzod`); paired with deterministic Nio / IAM policy boundaries |
+| **Kai 2** ([`hanzoai/kai`](https://github.com/hanzoai/kai)) | Calibrated typed decisions over explicit evidence (`choice`, `score`, `noul`, abstention; zero prose) | `POST https://api.hanzo.ai/v1/decisions` & embedded C ABI (`hanzod`); paired with deterministic Nio / IAM policy boundaries |
 | **Jin 2** ([`hanzoai/jin`](https://github.com/hanzoai/jin)) | Bounded one-step predictive latent state/transition dynamics (successor to Jin 1 I-JEPA / Saccade-JEPA) | Supplies `hanzo.jin.zen_evidence.v1` (`evidence_kind: "unverified_prediction"`, never injected as a system prompt) |
 | **Sekai 1** ([`hanzo.ai/satori`](https://hanzo.ai/satori)) | Spatial world-state runtime | Planned **Jin 2 → Sekai 1** spatial world-state integration (**roadmap**) |
 
@@ -78,19 +78,20 @@ Hanzo AI Research separates generative modeling, adaptive routing, typed judgmen
 - **Native Pure-Rust Stack & Quantized Releases (`huggingface.co/zenlm`):** Served natively by `hanzo-engine` across Apple Silicon (Metal), NVIDIA GPUs (CUDA), and AMD GPUs (ROCm) with zero Python ML runtime dependencies:
   - **BF16 Safetensors:** [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b)
   - **NVFP4 (Blackwell FP4 + BF16 dense + loop weights):** [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4), [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4), [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4)
+  - **Recurrent Loop & Ternary LoRA Adapters:** [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora), [`zenlm/zen7-coder-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-loop-lora), [`zenlm/zen7-cyber-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-loop-lora)
   - **GGUF (`Q2_K`–`Q8_0` + shared `Q8_0` PLE) & Ternary / 2-bit Mini (`PQ2_0`, `PTQ1_0-QAT`):** [`zenlm/zen7-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF), [`zenlm/zen7-mini-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF)
   - **3-bit / 4-bit / 6-bit / 8-bit MLX Interchange:** Optional checkpoint interchange format loaded natively by `hanzo-engine` Metal (zero Python MLX runtime)
 
 ---
 
-## 3. Zen 7 Model Family Index
+## 3. Zen 7 Variant Index
 
 | Variant | Hugging Face / Track | Visibility & License | Role | Detailed Card |
 |---|---|---|---|---|
-| **`Zen7-35B-A3B`** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) · [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4) · [`GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | Public · Apache 2.0 | Flagship `35B-A3B` MoDE reasoning, multimodal (`333` vision tensors), & recurrent loop teacher | [`model_cards/ZEN7_PUBLIC_CARD.md`](./model_cards/ZEN7_PUBLIC_CARD.md) |
-| **`Zen7-Coder-35B-A3B`** | [`zenlm/zen7-coder`](https://huggingface.co/zenlm/zen7-coder) · [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4) | Public · Apache 2.0 | Agentic software engineering specialist (`v7.1-neutral + coder-r16`); strictly isolated from private repos and Cyber transforms | [`model_cards/ZEN7_CODER_CARD.md`](./model_cards/ZEN7_CODER_CARD.md) |
-| **`Zen7-Cyber-35B-A3B`** | `zenlm/zen7-cyber` · [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4) | Private Alpha / Authorized · Kai/Nio/IAM-gated | Defensive & authorized security engineering specialist (`v7.1-neutral + cyber-r4`) paired with OpenCyber & deterministic Kai/Nio boundaries | [`model_cards/ZEN7_CYBER_CARD.md`](./model_cards/ZEN7_CYBER_CARD.md) |
-| **`Zen7-Mini-35B-A3B`** | [`zenlm/zen7-mini-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF) (`PQ2_0`, `PTQ1_0-QAT`) | Public · Apache 2.0 | Same `35B-A3B` architecture compressed via 2-bit / ternary QAT for consumer workstations and edge servers | [`model_cards/ZEN7_MINI_CARD.md`](./model_cards/ZEN7_MINI_CARD.md) |
+| **`Zen7-35B-A3B`** | [`zenlm/zen7-35b-a3b`](https://huggingface.co/zenlm/zen7-35b-a3b) · [`zenlm/zen7-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-35b-a3b-nvfp4) · [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) · [`GGUF`](https://huggingface.co/zenlm/zen7-35b-a3b-GGUF) | Public · Apache 2.0 | Flagship `35B-A3B` MoDE reasoning, multimodal (`333` vision tensors), & recurrent loop teacher | [`model_cards/ZEN7_PUBLIC_CARD.md`](./model_cards/ZEN7_PUBLIC_CARD.md) |
+| **`Zen7-Coder-35B-A3B`** | [`zenlm/zen7-coder-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-nvfp4) · [`zenlm/zen7-coder-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-loop-lora) · [`MLX 4-bit`](https://huggingface.co/zenlm/zen7-coder-35b-a3b-mlx-4bit) | Public · Apache 2.0 | Agentic software engineering specialist (`v7.1-neutral + coder-r16`); strictly isolated from private repos and Cyber transforms | [`model_cards/ZEN7_CODER_CARD.md`](./model_cards/ZEN7_CODER_CARD.md) |
+| **`Zen7-Cyber-35B-A3B`** | [`zenlm/zen7-cyber-35b-a3b-nvfp4`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-nvfp4) · [`zenlm/zen7-cyber-35b-a3b-loop-lora`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-loop-lora) · [`MLX 4-bit`](https://huggingface.co/zenlm/zen7-cyber-35b-a3b-mlx-4bit) | Authorized · Kai/Nio/IAM-gated | Defensive & authorized security engineering specialist (`v7.1-neutral + cyber-r4`) paired with OpenCyber & deterministic Kai/Nio boundaries | [`model_cards/ZEN7_CYBER_CARD.md`](./model_cards/ZEN7_CYBER_CARD.md) |
+| **`Zen7-Mini-35B-A3B`** | [`zenlm/zen7-mini-35b-a3b-GGUF`](https://huggingface.co/zenlm/zen7-mini-35b-a3b-GGUF) (`PQ2_0`, `PTQ1_0-QAT`) · [`zenlm/zen7-35b-a3b-ternary-loop-lora`](https://huggingface.co/zenlm/zen7-35b-a3b-ternary-loop-lora) | Public · Apache 2.0 | Same `35B-A3B` architecture compressed via 2-bit / ternary QAT for consumer workstations and edge servers | [`model_cards/ZEN7_MINI_CARD.md`](./model_cards/ZEN7_MINI_CARD.md) |
 | **`Zen7-Nano`** | `zenlm/zen7-nano-*` (`0.6B` / `2B` / `4B`, post-Mini roadmap) | Public · Apache 2.0 | Compact distilled models for mobile, embedded, and in-browser WebGPU private inference (`hanzoai/ml#102`) | [`model_cards/ZEN7_NANO_CARD.md`](./model_cards/ZEN7_NANO_CARD.md) |
 | **`Zen7-Enterprise`** | `zenlm/zen7-35b-a3b-enterprise` | Private Alpha · Commercial | Frozen public Zen 7 foundation + tenant-isolated Private Neural Memory & versioned Neural Patches | [`model_cards/ZEN7_ENTERPRISE_CARD.md`](./model_cards/ZEN7_ENTERPRISE_CARD.md) |
 
@@ -175,17 +176,16 @@ curl https://api.hanzo.ai/v1/chat/completions \
 
 ---
 
-## 7. Research Papers, Sibling Model Cards & Links
+## 7. White Paper, Related Models & Links
 
-- **Zen 7 Technical Reports:**
-  - **Architecture White Paper:** [`paper/ZEN7_MODE_WHITEPAPER.md`](./paper/ZEN7_MODE_WHITEPAPER.md)
+- **Zen 7 White Paper & Reports:**
+  - **Zen 7 White Paper (PDF):** [github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen7_whitepaper.pdf) · [papers.hanzo.ai](https://papers.hanzo.ai)
+  - **MoDE Architecture Draft:** [`paper/ZEN7_MODE_WHITEPAPER.md`](./paper/ZEN7_MODE_WHITEPAPER.md)
   - **Deployment Case Study:** [`paper/ZEN7_CASE_STUDY.md`](./paper/ZEN7_CASE_STUDY.md)
-  - **Hanzo Papers Portal:** [papers.hanzo.ai](https://papers.hanzo.ai)
-- **Complete Zen 1–7 Family Overview:** [github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf](https://github.com/hanzoai/papers/blob/main/zen/zen_family_overview.pdf) · [github.com/hanzoai/papers/tree/main/zen](https://github.com/hanzoai/papers/tree/main/zen)
 - **Provenance Manifest & Per-Variant Cards:** [`manifests/canonical_references.json`](./manifests/canonical_references.json) · [`model_cards/`](./model_cards/)
 - **Weights & API:** [huggingface.co/zenlm](https://huggingface.co/zenlm) · [api.hanzo.ai](https://api.hanzo.ai) · [docs.hanzo.ai](https://docs.hanzo.ai)
-- **Sibling Model Cards:**
+- **Related Models:**
   - **Enso 1 (Adaptive Routing & Synthesis):** [`hanzoai/enso/MODEL_CARD.md`](https://github.com/hanzoai/enso/blob/main/MODEL_CARD.md)
-  - **Kai 1 & Kai 2 (Decision Intelligence):** [`hanzoai/kai/MODEL_CARD.md`](https://github.com/hanzoai/kai/blob/main/MODEL_CARD.md)
+  - **Kai 2 (Decision Intelligence):** [`hanzoai/kai/cards/kai-2.md`](https://github.com/hanzoai/kai/blob/main/cards/kai-2.md)
   - **Jin 2 (Predictive Latent Dynamics):** [`hanzoai/jin/MODEL_CARD.md`](https://github.com/hanzoai/jin/blob/main/MODEL_CARD.md)
 - **Organizations:** Hanzo AI, Inc. & Zoo Labs Foundation Inc. (501(c)(3)) · [hanzo.ai](https://hanzo.ai) · [zips.zoo.ngo](https://zips.zoo.ngo)
