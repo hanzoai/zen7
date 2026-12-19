@@ -159,6 +159,34 @@ fn main() -> Result<(), Box<dyn Error>> {
         .build();
     let mut observed = Vec::new();
     let mut failures = 0;
+    // The lock cannot tell us when a new variant has appeared. Fail on drift
+    // instead of silently excluding a new experiment from the next comparison.
+    if !args.pinned {
+        #[derive(Deserialize)]
+        struct Entry {
+            id: String,
+        }
+        let response = client
+            .get("https://huggingface.co/api/models?author=zenlm&search=zen7&limit=100")
+            .call()?;
+        if response
+            .header("Link")
+            .is_some_and(|s| s.contains("rel=\"next\""))
+        {
+            return Err("HF inventory is paginated, refusing a partial comparison".into());
+        }
+        let entries: Vec<Entry> = response.into_json()?;
+        let remote: BTreeSet<_> = entries
+            .into_iter()
+            .map(|e| e.id)
+            .filter(|s| valid_repo(s))
+            .collect();
+        let expected: BTreeSet<_> = locked.models.iter().map(|m| m.repo.clone()).collect();
+        for repo in remote.symmetric_difference(&expected) {
+            failures += 1;
+            eprintln!("{repo}: Hub inventory and lock differ, review repository membership");
+        }
+    }
     for model in &locked.models {
         let revision = if args.pinned {
             model.revision.as_str()
@@ -172,7 +200,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             ))
             .call()?
             .into_json()?;
-        let sums = hub.siblings.iter().any(|f| f.rfilename == "SHA256SUMS");
+        let sums: Vec<_> = ["SHA256SUMS", "files.sha256"]
+            .into_iter()
+            .filter(|name| hub.siblings.iter().any(|f| f.rfilename == *name))
+            .collect();
         let current = from_hub(repo, hub)?;
         if !args.snapshot && current != *model {
             failures += 1;
@@ -181,10 +212,13 @@ fn main() -> Result<(), Box<dyn Error>> {
                 model.revision, current.revision
             );
         }
-        if sums {
+        if sums.is_empty() {
+            eprintln!("{repo}: no published checksum list, checked Hub metadata only");
+        }
+        for file in sums {
             let raw = client
                 .get(&format!(
-                    "https://huggingface.co/{repo}/raw/{}/SHA256SUMS",
+                    "https://huggingface.co/{repo}/raw/{}/{file}",
                     current.revision
                 ))
                 .call()?
@@ -196,8 +230,6 @@ fn main() -> Result<(), Box<dyn Error>> {
                     current.revision
                 );
             }
-        } else {
-            eprintln!("{repo}: no published SHA256SUMS, checked Hub metadata only");
         }
         observed.push(current);
     }
@@ -220,17 +252,17 @@ mod tests {
     #[test]
     fn lock_is_complete() {
         let lock = inventory().unwrap();
-        assert_eq!(lock.models.len(), 17);
+        assert_eq!(lock.models.len(), 18);
         assert_eq!(
             lock.models.iter().map(|m| m.weights.len()).sum::<usize>(),
-            141
+            147
         );
         assert_eq!(
             lock.models
                 .iter()
                 .filter(|m| m.weights.contains_key("zen7_loop_weights.safetensors"))
                 .count(),
-            14
+            15
         );
     }
     #[test]

@@ -68,13 +68,25 @@
     },
     {
       "repo": "zenlm/zen7-35b-a3b-mlx-3bit",
-      "revision": "5e0b1c6aeda29e44492838341848cde77edd62f9",
+      "revision": "34b728127d46be5ce855422ea5294e2ff3ea607f",
       "weights": {
         "model-00001-of-00005.safetensors": "3da7a5f65f610e5cac55f145ec616f4435cfe3844378f3311061f37a9c8bd635",
         "model-00002-of-00005.safetensors": "5034e56580b1a496bc9253c4741a42ea9b3d6bd2699c8e0f4cc057bfbabd4034",
         "model-00003-of-00005.safetensors": "ecbb4c1d26b1a3ef98d331528de69c429c48335bad7692bb0ac94f96ea624ad6",
         "model-00004-of-00005.safetensors": "77c754e595fe96e61e222e21e2babf3b9b3dddb1071ceb421fcac0563c7a58ca",
         "model-00005-of-00005.safetensors": "eb35eb00a8b5801912a8b69b7b17cd7c4140ded9a206135a0bcf9c19740d7e03",
+        "zen7_loop_weights.safetensors": "6b0c781f14e2d46658061a84cedcd3a2ef895e33b41470a882a92eff08a6011d"
+      }
+    },
+    {
+      "repo": "zenlm/zen7-35b-a3b-mlx-3bit-r1",
+      "revision": "38ff4807d86d06a9612c3c3e2e7c43a647d49e8c",
+      "weights": {
+        "model-00001-of-00005.safetensors": "141707a20155c2c9f7daefa129dfe3e4e2d62b6062d78dca1473a5a6285404bb",
+        "model-00002-of-00005.safetensors": "f0d74ccd1a6cae46e262ac8cc5eeb2366a13694649957b470e32beb29d7c081e",
+        "model-00003-of-00005.safetensors": "315d8bdfa1130d362abc0af79dc028476c75b2fb83176b61f02fcdb7f56b67a8",
+        "model-00004-of-00005.safetensors": "7da7ec8a08e8407127b32b29ba7a45295bcd70e0a96073a0bd8b8163f828eb21",
+        "model-00005-of-00005.safetensors": "1853bd353946dac28d6a9ea3a8e7b08ccd41b066e519ca39167b5e1a7b3c9701",
         "zen7_loop_weights.safetensors": "6b0c781f14e2d46658061a84cedcd3a2ef895e33b41470a882a92eff08a6011d"
       }
     },
