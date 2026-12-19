@@ -1,5 +1,15 @@
 # Zen 7 — Native Rust MoDE, Neural Memory & Per-Expert Adaptation on the 35B-A3B Architecture
 
+## Model weights and evaluation
+
+Hugging Face is the source of truth for all model weights. Resolve each repository and revision on the Hub. Treat every local directory as a cache. A dry run describes one invocation and cannot establish what the Hub contains.
+
+Use `zen7-hf` in managed checks to compare current public heads with `manifests/huggingface.weights.json`. Use `--pinned` to reproduce a prior inventory. Use `--snapshot` to print a candidate inventory for review. All modes surface checksum conflicts. This verifies metadata and file sets. Validate the downloaded bytes against the pins before loading.
+
+Keep new weights, adapters, loop and PLE files on the Hub with their intended visibility. Before promoting a candidate, check its target revision, tensor ownership, provenance, checksums and release gates. After upload, independently fetch the resulting commit and file hashes, record the immutable references in Science Ledger and update the lock by PR. Keep the previous revision available for rollback. Never change a checksum just to silence a mismatch.
+
+See [matched Pareto comparisons](docs/pareto.md) for the evidence required before reporting quality or efficiency gains.
+
 ## Native Execution Stack: Rust All the Way Down
 
 Zen 7 has **zero Python MLX runtime dependencies** across serving, inference testing, evaluation, quantization, memory programming, baking, and training. Every layer of the active Zen 7 stack is **Rust all the way down**:

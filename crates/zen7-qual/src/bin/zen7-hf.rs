@@ -1,0 +1,272 @@
+//! Resolve public Zen 7 weights by Hub revision and content identifier.
+//! No downloads of model payloads, no local cache lookup and no writes to the Hub.
+use clap::Parser;
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    error::Error,
+    time::Duration,
+};
+
+#[derive(Parser)]
+struct Args {
+    /// Print a new candidate inventory to stdout. Never rewrites the checked-in file.
+    #[arg(long)]
+    snapshot: bool,
+    /// Recheck the locked revisions instead of current main.
+    #[arg(long, conflicts_with = "snapshot")]
+    pinned: bool,
+}
+
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Lock {
+    schema: String,
+    models: Vec<Model>,
+}
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Model {
+    repo: String,
+    revision: String,
+    weights: BTreeMap<String, String>,
+}
+#[derive(Deserialize)]
+struct Hub {
+    id: String,
+    sha: String,
+    private: bool,
+    gated: serde_json::Value,
+    siblings: Vec<File>,
+}
+#[derive(Deserialize)]
+struct File {
+    rfilename: String,
+    size: u64,
+    lfs: Option<Lfs>,
+}
+#[derive(Deserialize)]
+struct Lfs {
+    sha256: String,
+    size: u64,
+}
+
+fn digest(x: &str, n: usize) -> bool {
+    x.len() == n
+        && x.bytes()
+            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        && x.bytes().any(|b| b != b'0')
+}
+fn weight(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    [".safetensors", ".gguf", ".bin", ".pt", ".pth"]
+        .iter()
+        .any(|ext| name.ends_with(ext))
+}
+fn valid_repo(repo: &str) -> bool {
+    repo.starts_with("zenlm/zen7-")
+        && repo[6..]
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+}
+fn from_hub(repo: &str, hub: Hub) -> Result<Model, String> {
+    if hub.id != repo || !digest(&hub.sha, 40) || hub.private || hub.gated != false {
+        return Err(format!(
+            "unexpected Hub identity, visibility or revision for {repo}"
+        ));
+    }
+    let mut weights = BTreeMap::new();
+    for entry in hub.siblings {
+        let name = entry.rfilename;
+        if !weight(&name) {
+            continue;
+        }
+        let lfs = entry
+            .lfs
+            .ok_or_else(|| format!("missing LFS metadata on {repo}/{name}"))?;
+        if !digest(&lfs.sha256, 64)
+            || lfs.size != entry.size
+            || entry.size == 0
+            || weights.insert(name.clone(), lfs.sha256).is_some()
+        {
+            return Err(format!("ambiguous weight metadata on {repo}/{name}"));
+        }
+    }
+    if weights.is_empty() {
+        return Err(format!("no weights on {repo}"));
+    }
+    Ok(Model {
+        repo: repo.into(),
+        revision: hub.sha,
+        weights,
+    })
+}
+fn inventory() -> Result<Lock, Box<dyn Error>> {
+    let lock: Lock = serde_json::from_str(include_str!(
+        "../../../../manifests/huggingface.weights.json"
+    ))?;
+    let mut seen = BTreeSet::new();
+    if lock.schema != "zen7.hf-weights.v1"
+        || lock.models.is_empty()
+        || lock.models.iter().any(|m| {
+            !valid_repo(&m.repo)
+                || !seen.insert(m.repo.clone())
+                || !digest(&m.revision, 40)
+                || m.weights.is_empty()
+                || m.weights
+                    .iter()
+                    .any(|(file, sha)| !weight(file) || !digest(sha, 64))
+        })
+    {
+        return Err("invalid HF weight lock".into());
+    }
+    Ok(lock)
+}
+fn checksum_conflicts(m: &Model, sums: &str) -> Result<Vec<String>, String> {
+    let mut seen = BTreeMap::new();
+    for line in sums.lines().filter(|line| !line.trim().is_empty()) {
+        let (sha, name) = line
+            .split_once(char::is_whitespace)
+            .ok_or("invalid SHA256SUMS record")?;
+        let name = name
+            .trim_start()
+            .trim_start_matches('*')
+            .trim_start_matches("./");
+        if !weight(name) {
+            continue;
+        }
+        if !digest(sha, 64) || seen.insert(name, sha).is_some() {
+            return Err(format!("invalid or duplicate checksum for {name}"));
+        }
+    }
+    let names: BTreeSet<_> = m
+        .weights
+        .keys()
+        .map(String::as_str)
+        .chain(seen.keys().copied())
+        .collect();
+    Ok(names
+        .into_iter()
+        .filter(|s| m.weights.get(*s).map(String::as_str) != seen.get(*s).copied())
+        .map(str::to_owned)
+        .collect())
+}
+fn main() -> Result<(), Box<dyn Error>> {
+    let args = Args::parse();
+    let locked = inventory()?;
+    let client = ureq::AgentBuilder::new()
+        .timeout(Duration::from_secs(45))
+        .build();
+    let mut observed = Vec::new();
+    let mut failures = 0;
+    for model in &locked.models {
+        let revision = if args.pinned {
+            model.revision.as_str()
+        } else {
+            "main"
+        };
+        let repo = &model.repo;
+        let hub: Hub = client
+            .get(&format!(
+                "https://huggingface.co/api/models/{repo}/revision/{revision}?blobs=true"
+            ))
+            .call()?
+            .into_json()?;
+        let sums = hub.siblings.iter().any(|f| f.rfilename == "SHA256SUMS");
+        let current = from_hub(repo, hub)?;
+        if !args.snapshot && current != *model {
+            failures += 1;
+            eprintln!(
+                "{repo}: revision or payload changed ({} -> {})",
+                model.revision, current.revision
+            );
+        }
+        if sums {
+            let raw = client
+                .get(&format!(
+                    "https://huggingface.co/{repo}/raw/{}/SHA256SUMS",
+                    current.revision
+                ))
+                .call()?
+                .into_string()?;
+            for name in checksum_conflicts(&current, &raw)? {
+                failures += 1;
+                eprintln!(
+                    "{repo}@{}: checksum disagreement for {name}",
+                    current.revision
+                );
+            }
+        } else {
+            eprintln!("{repo}: no published SHA256SUMS, checked Hub metadata only");
+        }
+        observed.push(current);
+    }
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&Lock {
+            schema: locked.schema,
+            models: observed
+        })?
+    );
+    if failures > 0 {
+        return Err(format!("{failures} differences require review").into());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lock_is_complete() {
+        let lock = inventory().unwrap();
+        assert_eq!(lock.models.len(), 17);
+        assert_eq!(
+            lock.models.iter().map(|m| m.weights.len()).sum::<usize>(),
+            141
+        );
+        assert_eq!(
+            lock.models
+                .iter()
+                .filter(|m| m.weights.contains_key("zen7_loop_weights.safetensors"))
+                .count(),
+            14
+        );
+    }
+    #[test]
+    fn stale_missing_and_extra_files_fail() {
+        let model = Model {
+            repo: "zenlm/zen7-test".into(),
+            revision: "a".repeat(40),
+            weights: BTreeMap::from([
+                ("a.gguf".into(), "1".repeat(64)),
+                ("b.gguf".into(), "2".repeat(64)),
+            ]),
+        };
+        let ok = format!("{}  a.gguf\n{} *b.gguf", "1".repeat(64), "2".repeat(64));
+        assert!(checksum_conflicts(&model, &ok).unwrap().is_empty());
+        let bad = format!("{}  a.gguf\n{}  c.gguf", "3".repeat(64), "2".repeat(64));
+        assert_eq!(
+            checksum_conflicts(&model, &bad).unwrap(),
+            vec!["a.gguf", "b.gguf", "c.gguf"]
+        );
+        assert!(checksum_conflicts(&model, &format!("{ok}\n{ok}")).is_err());
+    }
+    #[test]
+    fn missing_lfs_is_not_a_weight_pin() {
+        let repo = "zenlm/zen7-test";
+        let h = Hub {
+            id: repo.into(),
+            sha: "a".repeat(40),
+            private: false,
+            gated: false.into(),
+            siblings: vec![File {
+                rfilename: "model.safetensors".into(),
+                size: 1,
+                lfs: None,
+            }],
+        };
+        assert!(from_hub(repo, h).is_err());
+        assert!(!valid_repo("zenlm/zen7-test?anything"));
+    }
+}
