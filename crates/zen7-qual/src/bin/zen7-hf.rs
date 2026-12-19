@@ -29,7 +29,13 @@ struct Lock {
 struct Model {
     repo: String,
     revision: String,
-    weights: BTreeMap<String, String>,
+    weights: BTreeMap<String, Payload>,
+}
+#[derive(Debug, Deserialize, Serialize, Eq, PartialEq)]
+#[serde(deny_unknown_fields)]
+struct Payload {
+    sha256: String,
+    bytes: u64,
 }
 #[derive(Deserialize)]
 struct Hub {
@@ -87,7 +93,15 @@ fn from_hub(repo: &str, hub: Hub) -> Result<Model, String> {
         if !digest(&lfs.sha256, 64)
             || lfs.size != entry.size
             || entry.size == 0
-            || weights.insert(name.clone(), lfs.sha256).is_some()
+            || weights
+                .insert(
+                    name.clone(),
+                    Payload {
+                        sha256: lfs.sha256,
+                        bytes: entry.size,
+                    },
+                )
+                .is_some()
         {
             return Err(format!("ambiguous weight metadata on {repo}/{name}"));
         }
@@ -115,7 +129,7 @@ fn inventory() -> Result<Lock, Box<dyn Error>> {
                 || m.weights.is_empty()
                 || m.weights
                     .iter()
-                    .any(|(file, sha)| !weight(file) || !digest(sha, 64))
+                    .any(|(file, p)| !weight(file) || !digest(&p.sha256, 64) || p.bytes == 0)
         })
     {
         return Err("invalid HF weight lock".into());
@@ -147,7 +161,7 @@ fn checksum_conflicts(m: &Model, sums: &str) -> Result<Vec<String>, String> {
         .collect();
     Ok(names
         .into_iter()
-        .filter(|s| m.weights.get(*s).map(String::as_str) != seen.get(*s).copied())
+        .filter(|s| m.weights.get(*s).map(|p| p.sha256.as_str()) != seen.get(*s).copied())
         .map(str::to_owned)
         .collect())
 }
@@ -158,6 +172,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         .timeout(Duration::from_secs(45))
         .build();
     let mut observed = Vec::new();
+    let mut targets = locked
+        .models
+        .iter()
+        .map(|m| (m.repo.clone(), Some(m)))
+        .collect::<BTreeMap<_, _>>();
     let mut failures = 0;
     // The lock cannot tell us when a new variant has appeared. Fail on drift
     // instead of silently excluding a new experiment from the next comparison.
@@ -182,18 +201,29 @@ fn main() -> Result<(), Box<dyn Error>> {
             .filter(|s| valid_repo(s))
             .collect();
         let expected: BTreeSet<_> = locked.models.iter().map(|m| m.repo.clone()).collect();
+        if remote.is_empty() {
+            return Err("no public Zen 7 models found on the Hub".into());
+        }
+        if args.snapshot {
+            // Include newly discovered public variants in the proposal. Still flag
+            // every membership change, and never mutate the lock automatically.
+            targets.retain(|repo, _| remote.contains(repo));
+            for repo in &remote {
+                targets.entry(repo.clone()).or_insert(None);
+            }
+        }
         for repo in remote.symmetric_difference(&expected) {
             failures += 1;
             eprintln!("{repo}: Hub inventory and lock differ, review repository membership");
         }
     }
-    for model in &locked.models {
+    for (repo, model) in &targets {
         let revision = if args.pinned {
-            model.revision.as_str()
+            model.ok_or("missing pinned model")?.revision.as_str()
         } else {
             "main"
         };
-        let repo = &model.repo;
+
         let hub: Hub = client
             .get(&format!(
                 "https://huggingface.co/api/models/{repo}/revision/{revision}?blobs=true"
@@ -205,11 +235,12 @@ fn main() -> Result<(), Box<dyn Error>> {
             .filter(|name| hub.siblings.iter().any(|f| f.rfilename == *name))
             .collect();
         let current = from_hub(repo, hub)?;
-        if !args.snapshot && current != *model {
+        if !args.snapshot && Some(&current) != *model {
             failures += 1;
             eprintln!(
                 "{repo}: revision or payload changed ({} -> {})",
-                model.revision, current.revision
+                model.ok_or("missing pinned model")?.revision,
+                current.revision
             );
         }
         if sums.is_empty() {
@@ -271,8 +302,20 @@ mod tests {
             repo: "zenlm/zen7-test".into(),
             revision: "a".repeat(40),
             weights: BTreeMap::from([
-                ("a.gguf".into(), "1".repeat(64)),
-                ("b.gguf".into(), "2".repeat(64)),
+                (
+                    "a.gguf".into(),
+                    Payload {
+                        sha256: "1".repeat(64),
+                        bytes: 32,
+                    },
+                ),
+                (
+                    "b.gguf".into(),
+                    Payload {
+                        sha256: "2".repeat(64),
+                        bytes: 32,
+                    },
+                ),
             ]),
         };
         let ok = format!("{}  a.gguf\n{} *b.gguf", "1".repeat(64), "2".repeat(64));
@@ -283,6 +326,32 @@ mod tests {
             vec!["a.gguf", "b.gguf", "c.gguf"]
         );
         assert!(checksum_conflicts(&model, &format!("{ok}\n{ok}")).is_err());
+    }
+    #[test]
+    fn size_is_part_of_the_pin() {
+        let repo = "zenlm/zen7-test";
+        let hub = |bytes| Hub {
+            id: repo.into(),
+            sha: "a".repeat(40),
+            private: false,
+            gated: false.into(),
+            siblings: vec![File {
+                rfilename: "model.safetensors".into(),
+                size: bytes,
+                lfs: Some(Lfs {
+                    sha256: "b".repeat(64),
+                    size: bytes,
+                }),
+            }],
+        };
+        assert_ne!(
+            from_hub(repo, hub(1)).unwrap(),
+            from_hub(repo, hub(2)).unwrap()
+        );
+        assert!(from_hub(repo, hub(0)).is_err());
+        let mut inconsistent = hub(1);
+        inconsistent.siblings[0].size = 2;
+        assert!(from_hub(repo, inconsistent).is_err());
     }
     #[test]
     fn missing_lfs_is_not_a_weight_pin() {
